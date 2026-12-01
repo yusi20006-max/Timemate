@@ -1,6 +1,5 @@
 package ir.timemate.app.prayer
 
-import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
@@ -9,9 +8,7 @@ import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
-import kotlin.math.floor
 import kotlin.math.sin
-import kotlin.math.sqrt
 
 /**
  * Geographic position used by the pure solar calculation layer.
@@ -117,7 +114,6 @@ object SolarCalculator {
         coordinates: SolarCoordinates,
         zone: ZoneId
     ): ZonedDateTime {
-        val localStart = date.atStartOfDay(zone).toInstant()
         val estimate = date.atTime(12, 0).atZone(zone).toInstant()
         val equationMinutes = solarPosition(estimate).equationOfTimeMinutes
         val minutesFromUtcMidnight =
@@ -125,7 +121,9 @@ object SolarCalculator {
         require(minutesFromUtcMidnight.isFinite()) {
             "Solar-noon calculation produced a non-finite value"
         }
-        return localStart.plusMillis((minutesFromUtcMidnight * 60_000.0).toLong())
+        val utcMidnight = estimate.atZone(ZoneId.of("UTC")).toLocalDate()
+            .atStartOfDay(ZoneId.of("UTC")).toInstant()
+        return utcMidnight.plusMillis((minutesFromUtcMidnight * 60_000.0).toLong())
             .atZone(zone)
     }
 
