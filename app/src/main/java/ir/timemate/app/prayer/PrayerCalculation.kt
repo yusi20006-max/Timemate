@@ -138,10 +138,11 @@ object PrayerCalculationEngine {
         val today = calculateDayEvents(date, coordinates, zone, parameters)
         val tomorrow = calculateDayEvents(date.plusDays(1), coordinates, zone, parameters)
         val sunset = today[CalculatedPrayerEvent.SUNSET]
+            ?: PrayerEventResult.Unavailable("Sunset event was not produced")
         val nightEnd = when (parameters.midnightConvention) {
             MidnightConvention.STANDARD -> tomorrow[CalculatedPrayerEvent.SUNRISE]
             MidnightConvention.JAFARI -> tomorrow[CalculatedPrayerEvent.FAJR]
-        }
+        } ?: PrayerEventResult.Unavailable("Night-end event was not produced")
         val midnight = midpoint(sunset, nightEnd)
         val events = today.toMutableMap()
         events[CalculatedPrayerEvent.MIDNIGHT] = midnight
