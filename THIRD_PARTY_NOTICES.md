@@ -8,7 +8,11 @@
 - License: MIT
 - License file: https://github.com/MjavadH/PrayerChime/blob/master/LICENSE
 
-TimeMate plans to adapt portions of the prayer-time calculation implementation from PrayerChime in Issues #29 and #30. No upstream source code has been copied into TimeMate by the documentation-only audit in Issue #28. This notice is being established ahead of the adaptation. When code is adapted, preserve the copyright and MIT license notice in copies or substantial portions and update this notice to identify the adapted files.
+TimeMate adapts the solar-position calculation approach from PrayerChime in the following file:
+
+- `app/src/main/java/ir/timemate/app/prayer/SolarCalculator.kt` (Issue #29): Julian-day handling, mean anomaly, ecliptic longitude, declination, equation of time, solar-noon and hour-angle helpers, re-expressed in Kotlin and extended with strict input/geometry validation.
+
+The implementation is an adaptation, not a verbatim file copy. The upstream copyright and full MIT license are retained here in accordance with the license conditions. Further prayer-event adaptation in Issue #30 will be listed here as it is implemented.
 
 MIT License text (upstream):
 
