@@ -11,8 +11,9 @@
 TimeMate adapts the solar-position calculation approach from PrayerChime in the following file:
 
 - `app/src/main/java/ir/timemate/app/prayer/SolarCalculator.kt` (Issue #29): Julian-day handling, mean anomaly, ecliptic longitude, declination, equation of time, solar-noon and hour-angle helpers, re-expressed in Kotlin and extended with strict input/geometry validation.
+- `app/src/main/java/ir/timemate/app/prayer/PrayerCalculation.kt` (Issue #30): prayer-event calculations for twilight, sunrise/sunset, solar noon, Asr shadow factor, Maghrib convention and standard/Jafari midnight, re-expressed as typed Kotlin domain models with explicit unavailable-event handling.
 
-The implementation is an adaptation, not a verbatim file copy. The upstream copyright and full MIT license are retained here in accordance with the license conditions. Further prayer-event adaptation in Issue #30 will be listed here as it is implemented.
+The implementations are adaptations, not verbatim file copies. The upstream copyright and full MIT license are retained here in accordance with the license conditions.
 
 MIT License text (upstream):
 
