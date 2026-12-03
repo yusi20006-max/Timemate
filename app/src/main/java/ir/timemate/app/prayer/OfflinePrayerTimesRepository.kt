@@ -15,7 +15,7 @@ class OfflinePrayerTimesRepository(context: android.content.Context) {
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
     fun load(city: PrayerCity, date: LocalDate): PrayerTimesDay? {
-        if (city.id == "tehran" && date.year == 2026) {
+        if (city.id == "tehran" && date >= LocalDate.parse("2026-03-21") && date <= LocalDate.parse("2027-03-20")) {
             official.loadBundledYearBlocking(city)
             official.day(city, date.toString())?.let { return it }
         }
