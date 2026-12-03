@@ -5,7 +5,9 @@ import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BundledPrayerTimesParserTest {
-    private val city = PrayerCities.provincialCapitals.single()
+    // The parser fixture is specifically for Tehran, independent of how many
+    // supported provincial capitals are registered in the production catalog.
+    private val city = PrayerCities.default
 
     private fun fixture(firstDay: String = "283,367,732,1097,1115,1409", count: Int = 365): String {
         val rows = (0 until count).map { index ->
