@@ -32,12 +32,12 @@ class PrayerTimesActivity : ComponentActivity() {
 @Composable
 fun PrayerTimesScreen() {
     val context = LocalContext.current
-    val city = PrayerCities.provincialCapitals.single()
+    val city = PrayerCities.default
     val zone = remember(city.timeZoneId) { runCatching { ZoneId.of(city.timeZoneId) }.getOrDefault(ZoneId.of("Asia/Tehran")) }
-    val repository = remember(context) { OfficialPrayerTimesRepository(context) }
+    val repository = remember(context) { OfflinePrayerTimesRepository(context) }
     var nowMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
     var refreshVersion by remember { mutableIntStateOf(0) }
-    var refreshMessage by remember { mutableStateOf("داده آفلاین تهران آماده‌سازی می‌شود…") }
+    val refreshMessage = "محاسبه اوقات شرعی به‌صورت آفلاین انجام می‌شود."
 
     LaunchedEffect(Unit) {
         while (true) {
@@ -50,21 +50,15 @@ fun PrayerTimesScreen() {
     val today = now.toLocalDate()
 
     LaunchedEffect(city.id) {
-        val success = repository.ensureBundledYear(city)
         refreshVersion++
-        refreshMessage = if (success) {
-            "داده رسمی تهران برای سال ۱۴۰۵ از فایل داخلی برنامه بارگذاری شد."
-        } else {
-            "خواندن داده آفلاین تهران ناموفق بود؛ نصب برنامه را بررسی کنید."
-        }
         BasePrayerTimesWidgetProvider.updateAll(context)
     }
 
     val cached = remember(city.id, today.toString(), refreshVersion) {
-        repository.day(city, today.toString())
+        repository.load(city, today)
     }
     val tomorrow = remember(city.id, today.toString(), refreshVersion) {
-        repository.day(city, today.plusDays(1).toString())
+        repository.load(city, today.plusDays(1))
     }
     val next = remember(cached, tomorrow, nowMillis) {
         cached?.let { PrayerTimesEngine.nextPrayer(it, tomorrow, now) }
@@ -81,9 +75,9 @@ fun PrayerTimesScreen() {
         item {
             Card(Modifier.fillMaxWidth()) {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text("شهر: تهران", style = MaterialTheme.typography.titleMedium)
+                    Text("شهر: ${city.title}", style = MaterialTheme.typography.titleMedium)
                     Text("تاریخ: ${PersianCalendarUtils.gregorianToJalali(today.year, today.monthValue, today.dayOfMonth).formatFull()}", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    Text("نسخه فعلی داده‌ها: سال ۱۴۰۵", color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text("منبع: داده رسمی ۱۴۰۵ تهران یا محاسبه نجومی داخلی", color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
         }
@@ -92,10 +86,10 @@ fun PrayerTimesScreen() {
                 Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(refreshMessage, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     if (cached == null) {
-                        Text("داده رسمی برای این شهر و تاریخ در دسترس نیست", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
-                        Text("داده این تاریخ در نسخه فعلی موجود نیست؛ این نسخه فقط سال ۱۴۰۵ تهران را پوشش می‌دهد.")
+                        Text("محاسبه اوقات این تاریخ در دسترس نیست", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.error)
+                        Text("برای این تاریخ، رویدادهای نجومی قابل محاسبه نیستند.")
                     } else {
-                        Text("داده رسمی آفلاین همراه برنامه", style = MaterialTheme.typography.titleMedium)
+                        Text("محاسبه/داده آفلاین", style = MaterialTheme.typography.titleMedium)
                         if (next != null) {
                             Text("وقت بعدی: ${next.event.label}، ساعت ${next.at.toLocalTime()}", style = MaterialTheme.typography.titleLarge)
                             Text("زمان باقی‌مانده: ${PrayerTimesEngine.formatCountdown(next.remaining)}", style = MaterialTheme.typography.headlineMedium)
@@ -111,7 +105,7 @@ fun PrayerTimesScreen() {
                             "نیمه‌شب شرعی" to cached.midnight
                         ).forEach { (label, time) -> Text("$label: $time") }
                     }
-                    Text("منبع: فایل PDF رسمی مرکز تقویم دانشگاه تهران", color = MaterialTheme.colorScheme.primary)
+                    Text("مرجع داده رسمی تهران: مرکز تقویم دانشگاه تهران؛ سایر تاریخ‌ها: موتور محاسباتی داخلی", color = MaterialTheme.colorScheme.primary)
                 }
             }
         }

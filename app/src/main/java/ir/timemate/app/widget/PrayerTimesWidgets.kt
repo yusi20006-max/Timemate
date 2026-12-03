@@ -11,7 +11,7 @@ import android.widget.RemoteViews
 import ir.timemate.app.R
 import ir.timemate.app.prayer.PrayerCities
 import ir.timemate.app.prayer.PrayerTimesActivity
-import ir.timemate.app.prayer.OfficialPrayerTimesRepository
+import ir.timemate.app.prayer.OfflinePrayerTimesRepository
 import ir.timemate.app.prayer.PrayerTimesEngine
 import ir.timemate.app.prayer.PrayerTimesSource
 import ir.timemate.app.util.PersianCalendarUtils
@@ -34,31 +34,30 @@ abstract class BasePrayerTimesWidgetProvider(private val layoutId: Int) : AppWid
     companion object {
         private fun render(context: Context, manager: AppWidgetManager, id: Int, layout: Int) {
             val views = RemoteViews(context.packageName, layout)
-            val city = PrayerCities.provincialCapitals.single()
+            val city = PrayerCities.default
             val zone = runCatching { ZoneId.of(city.timeZoneId) }.getOrDefault(ZoneId.of("Asia/Tehran"))
             val now = ZonedDateTime.ofInstant(Instant.now(), zone)
             val today = now.toLocalDate()
-            val repository = OfficialPrayerTimesRepository(context)
-            repository.loadBundledYearBlocking(city)
-            val cached = repository.day(city, today.toString())
+            val repository = OfflinePrayerTimesRepository(context)
+            val cached = repository.load(city, today)
 
             views.setTextViewText(R.id.prayer_city, city.title)
             views.setTextViewText(R.id.prayer_date, PersianCalendarUtils.gregorianToJalali(today.year, today.monthValue, today.dayOfMonth).formatFull())
             views.setTextViewText(R.id.prayer_source, PrayerTimesSource.DISPLAY_NAME)
 
             if (cached == null) {
-                views.setTextViewText(R.id.prayer_status, "داده رسمی در دسترس نیست")
+                views.setTextViewText(R.id.prayer_status, "محاسبه اوقات در دسترس نیست")
                 views.setChronometer(R.id.prayer_next, SystemClock.elapsedRealtime(), "%s", false)
-                views.setTextViewText(R.id.prayer_next, "داده آفلاین برای این تاریخ موجود نیست")
+                views.setTextViewText(R.id.prayer_next, "رویدادهای این تاریخ قابل محاسبه نیستند")
             } else {
-                val tomorrow = repository.day(city, today.plusDays(1).toString())
+                val tomorrow = repository.load(city, today.plusDays(1))
                 val next = PrayerTimesEngine.nextPrayer(cached, tomorrow, now)
                 if (next == null) {
                     views.setTextViewText(R.id.prayer_status, "داده آفلاین • وقت بعدی نامشخص")
                     views.setChronometer(R.id.prayer_next, SystemClock.elapsedRealtime(), "%s", false)
                     views.setTextViewText(R.id.prayer_next, "داده روز بعد موجود نیست")
                 } else {
-                    views.setTextViewText(R.id.prayer_status, "وقت بعدی: ${next.event.label} • داده آفلاین")
+                    views.setTextViewText(R.id.prayer_status, "وقت بعدی: ${next.event.label} • محاسبه آفلاین")
                     views.setChronometerCountDown(R.id.prayer_next, true)
                     views.setChronometer(
                         R.id.prayer_next,
