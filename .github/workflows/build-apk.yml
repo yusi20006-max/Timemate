@@ -65,6 +65,14 @@ jobs:
       - name: Compare Tehran engine against official 1405 tables
         run: python3 tools/prayer-times/compare_tehran_engine_to_official.py
 
+      - name: Upload official-table comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prayer-UT-Comparison-${{ github.sha }}
+          path: build/reports/prayer-times/tehran-1405-comparison.json
+          if-no-files-found: error
+          retention-days: 30
+
       - name: Run unit tests, lint and build both variants
         env:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
