@@ -67,6 +67,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
         assertEquals(16, rows.map { "${it.cityId}/${it.date}" }.toSet().size)
 
         val citySummaries = mutableMapOf<String, MutableList<Long>>()
+        val reportLines = mutableListOf("city,date,event,source_time,calculated_time,signed_difference_minutes,absolute_difference_minutes,verification_status")
         var comparisonsCount = 0
 
         rows.forEach { row ->
@@ -114,6 +115,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
                         "|calculated=${actual}|signedDiffMinutes=${signedDifference}" +
                         "|absDiffMinutes=${absoluteDifference}|status=UNVERIFIED"
                 )
+                reportLines += listOf(row.cityId, row.date, comparison.name, comparison.expected, actual.toString(), signedDifference.toString(), absoluteDifference.toString(), "UNVERIFIED").joinToString(",")
                 citySummaries.getOrPut(row.cityId) { mutableListOf() }.add(absoluteDifference)
                 comparisonsCount++
             }
@@ -128,6 +130,19 @@ class ProvisionalUtMultiCityDiagnosticTest {
                     "|status=UNVERIFIED"
             )
         }
+        reportLines += ""
+        reportLines += "city_summary,comparisons,max_absolute_difference_minutes,mean_absolute_difference_minutes,verification_status"
+        citySummaries.toSortedMap().forEach { (city, differences) ->
+            reportLines += listOf(city, differences.size.toString(), differences.maxOrNull().toString(), "%.2f".format(java.util.Locale.ROOT, differences.average()), "UNVERIFIED").joinToString(",")
+        }
+        reportLines += ""
+        reportLines += "overall,city_count,row_count,comparison_count,accuracy_verdict"
+        reportLines += "overall,${citySummaries.size},${rows.size},$comparisonsCount,NOT_ESTABLISHED"
+        val reportFile = java.io.File("build/reports/prayer-times/provisional-multicity-80-comparisons.csv")
+        reportFile.parentFile?.mkdirs()
+        reportFile.writeText(reportLines.joinToString("\\n") + "\\n", Charsets.UTF_8)
+        assertTrue("Diagnostic CSV report was not created", reportFile.isFile && reportFile.length() > 0)
+        println("UT1405_PROVISIONAL_REPORT=${reportFile.path}")
         println(
             "UT1405_PROVISIONAL_FINAL|cities=${citySummaries.size}|rows=${rows.size}" +
                 "|comparisons=$comparisonsCount|accuracyVerdict=NOT_ESTABLISHED"
