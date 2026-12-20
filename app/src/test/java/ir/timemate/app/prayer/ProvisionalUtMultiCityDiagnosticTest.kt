@@ -140,7 +140,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
         reportLines += "overall,${citySummaries.size},${rows.size},$comparisonsCount,NOT_ESTABLISHED"
         val reportFile = java.io.File("build/reports/prayer-times/provisional-multicity-80-comparisons.csv")
         reportFile.parentFile?.mkdirs()
-        reportFile.writeText(reportLines.joinToString("\\n") + "\\n", Charsets.UTF_8)
+        reportFile.writeText(reportLines.joinToString("\n") + "\n", Charsets.UTF_8)
         assertTrue("Diagnostic CSV report was not created", reportFile.isFile && reportFile.length() > 0)
         println("UT1405_PROVISIONAL_REPORT=${reportFile.path}")
         println(
