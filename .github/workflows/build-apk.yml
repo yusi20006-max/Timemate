@@ -84,7 +84,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: Prayer-UT-Provisional-Multicity-${{ github.sha }}
-          path: build/reports/prayer-times/provisional-multicity-80-comparisons.csv
+          path: app/build/reports/prayer-times/provisional-multicity-80-comparisons.csv
           if-no-files-found: error
           retention-days: 30
 
