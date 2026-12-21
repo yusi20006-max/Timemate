@@ -165,5 +165,16 @@
             <intent-filter><action android:name="android.appwidget.action.APPWIDGET_UPDATE" /><action android:name="android.intent.action.DATE_CHANGED" /><action android:name="android.intent.action.TIME_SET" /><action android:name="android.intent.action.TIMEZONE_CHANGED" /></intent-filter>
             <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_prayer_persian_info" />
         </receiver>
-    </application>
+    
+        <receiver android:name=".widget.DashboardWidgetProvider" android:exported="true" android:label="تقویم، اذان و آب‌وهوا">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+                <action android:name="android.intent.action.DATE_CHANGED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+            <meta-data android:name="android.appwidget.provider" android:resource="@xml/widget_dashboard_info" />
+        </receiver>
+        <service android:name=".widget.DashboardUpdateJob" android:permission="android.permission.BIND_JOB_SERVICE" android:exported="true" />
+</application>
 </manifest>
