@@ -1048,6 +1048,25 @@ fun WidgetsGalleryScreen() {
         contentPadding = PaddingValues(vertical = 16.dp)
     ) {
         item {
+            Text("اوقات شرعی و داشبورد", fontSize = 22.sp, fontWeight = FontWeight.Bold)
+        }
+        item {
+            WidgetPreviewContainer(title = "تقویم، اذان و آب‌وهوا", onAddClick = {
+                ir.timemate.app.widget.WidgetGalleryPin.pin(context, ir.timemate.app.widget.DashboardWidgetProvider::class.java)
+            }) {
+                Text("تاریخ، شهر، وقت شرعی بعدی، شمارش معکوس و آب‌وهوا")
+            }
+        }
+        items(5) { index ->
+            val entry = ir.timemate.app.widget.WidgetGalleryPin.prayerEntries[index]
+            WidgetPreviewContainer(title = entry.first, onAddClick = {
+                ir.timemate.app.widget.WidgetGalleryPin.pin(context, entry.second)
+            }) {
+                Text("نمایش اوقات شرعی")
+            }
+        }
+        item { Text("ساعت و تقویم", fontSize = 22.sp, fontWeight = FontWeight.Bold) }
+        item {
             Text(
                 text = "ویجت‌های مینیمال و تخت (۲ بعدی)",
                 fontSize = 22.sp,
@@ -1056,7 +1075,7 @@ fun WidgetsGalleryScreen() {
             )
             Spacer(Modifier.height(4.dp))
             Text(
-                text = "هر ۴ مدل ویجت ساعت و تقویم شمسی فعال هستند. با زدن دکمه «افزودن به صفحه اصلی»، ویجت مستقیماً روی هوم‌اسکرین گوشی قرار می‌گیرد.",
+                text = "ویجت‌های ساعت، تقویم، اوقات شرعی و داشبورد در دسترس هستند. با زدن دکمه «افزودن به صفحه اصلی»، ویجت مستقیماً روی هوم‌اسکرین گوشی قرار می‌گیرد.",
                 fontSize = 13.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
