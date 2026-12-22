@@ -44,6 +44,7 @@ class DashboardWidgetProvider : AppWidgetProvider() {
         }
 
         private fun render(context: Context, manager: AppWidgetManager, id: Int) {
+            try {
             val city = PrayerCities.default
             val zone = runCatching { ZoneId.of(city.timeZoneId) }.getOrDefault(ZoneId.of("Asia/Tehran"))
             val now = ZonedDateTime.now(zone)
@@ -69,6 +70,15 @@ class DashboardWidgetProvider : AppWidgetProvider() {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
             views.setOnClickPendingIntent(R.id.dashboard_root, open)
             manager.updateAppWidget(id, views)
+            } catch (e: Exception) {
+                android.util.Log.e("DashboardWidget", "Unable to render widget", e)
+                val fallback = RemoteViews(context.packageName, R.layout.widget_dashboard)
+                fallback.setTextViewText(R.id.dashboard_date, "تقویم")
+                fallback.setTextViewText(R.id.dashboard_prayer, "اوقات شرعی در دسترس نیست")
+                fallback.setViewVisibility(R.id.dashboard_countdown, android.view.View.GONE)
+                fallback.setTextViewText(R.id.dashboard_weather, "آب‌وهوا: ناموجود")
+                manager.updateAppWidget(id, fallback)
+            }
         }
     }
 }
