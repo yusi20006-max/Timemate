@@ -26,18 +26,16 @@ The coordinates above are copied from each PDF's printed footer, not from TimeMa
 
 ## Corrected seasonal sample dates
 
-The previous diagnostic used incorrect Gregorian labels for three rows per city. The source rows it had copied corresponded to the first day of Khordad, Shahrivar and Azar, not to the stated June, September and December solstice/equinox dates. This was detected by matching the old times to the official PDF month headings.
-
-The corrected dates in the diagnostic are the Gregorian equivalents of:
+The previous diagnostic used incorrect Gregorian labels for three rows per city. The source rows it had copied corresponded to the first day of Khordad, Shahrivar and Azar. This was detected by matching the old times to the official PDF month headings. The diagnostic now uses the first day of each of the four Persian seasons:
 
 | Persian date | Gregorian date | PDF page index | PDF row |
 |---|---|---:|---:|
 | 1405-01-01 (Farvardin 1) | 2026-03-21 | 0 | 1 |
-| 1405-03-01 (Khordad 1) | 2026-05-22 | 2 | 1 |
-| 1405-06-01 (Shahrivar 1) | 2026-08-23 | 5 | 1 |
-| 1405-09-01 (Azar 1) | 2026-11-22 | 8 | 1 |
+| 1405-04-01 (Tir 1) | 2026-06-22 | 3 | 1 |
+| 1405-07-01 (Mehr 1) | 2026-09-23 | 6 | 1 |
+| 1405-10-01 (Dey 1) | 2026-12-22 | 9 | 1 |
 
-These are four seasonal checkpoints, not the exact equinox/solstice dates. The diagnostic therefore makes no claim that they are astronomical seasonal extrema.
+These are the first calendar days of the four Persian seasons, not the exact astronomical equinox/solstice instants.
 
 ## Event and extraction conventions
 
@@ -58,9 +56,9 @@ The current 80-comparison diagnostic compares the first five events. Religious m
 - Mashhad Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
 - Isfahan Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
 - Shiraz Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
-- Khordad 1: PDF page 3, row 1 in each city PDF.
-- Shahrivar 1: PDF page 6, row 1 in each city PDF.
-- Azar 1: PDF page 9, row 1 in each city PDF.
+- Tir 1: PDF page 4, row 1 in each city PDF.
+- Mehr 1: PDF page 7, row 1 in each city PDF.
+- Dey 1: PDF page 10, row 1 in each city PDF.
 
 All times are copied as printed. No third-party table or calculated output is used to fill a missing source cell.
 
