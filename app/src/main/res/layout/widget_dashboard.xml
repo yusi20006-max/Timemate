@@ -2,7 +2,7 @@
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:id="@+id/dashboard_root" android:layout_width="match_parent" android:layout_height="match_parent"
     android:orientation="vertical" android:gravity="center_vertical" android:padding="12dp"
-    android:layoutDirection="rtl" android:background="@drawable/bg_widget_flat_glass">
+    android:layoutDirection="rtl" android:background="#FF192238">
     <TextView android:id="@+id/dashboard_date" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="14sp" />
     <TextView android:id="@+id/dashboard_city" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#D4E8E4" android:textSize="12sp" />
     <TextView android:id="@+id/dashboard_prayer" android:layout_width="match_parent" android:layout_height="wrap_content" android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" />
