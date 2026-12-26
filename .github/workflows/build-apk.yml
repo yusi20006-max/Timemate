@@ -80,11 +80,11 @@ jobs:
           ANDROID_KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
         run: gradle testDebugUnitTest lintDebug assembleDebug assembleRelease
 
-      - name: Upload official UT multi-city diagnostic report
+      - name: Upload official UT monthly multi-city comparison report
         uses: actions/upload-artifact@v4
         with:
           name: Prayer-UT-Official-Multicity-${{ github.sha }}
-          path: app/build/reports/prayer-times/official-ut-multicity-96-comparisons.csv
+          path: app/build/reports/prayer-times/official-ut-multicity-288-monthly-comparisons.csv
           if-no-files-found: error
           retention-days: 30
 
