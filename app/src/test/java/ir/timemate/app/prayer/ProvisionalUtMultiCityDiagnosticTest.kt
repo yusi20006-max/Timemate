@@ -11,9 +11,9 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /**
- * Diagnostic-only comparison with values transcribed from the University of Tehran's official 1405 city PDFs. The original PDF SHA-256 values for three city files are still pending, so these rows are not yet promoted to checksum-pinned golden fixtures.
+ * Diagnostic-only comparison of candidate multi-city rows. The CI report exposed large mismatches for 60 of 80 event comparisons, so these candidate rows must not be treated as verified official transcriptions.
  *
- * Values are transcribed from direct official University of Tehran 1405 PDFs. The four dates are corrected Gregorian equivalents of Farvardin 1, Khordad 1, Shahrivar 1 and Azar 1. This remains diagnostic-only until original PDF bytes and SHA-256 hashes are pinned for all four cities. No accuracy threshold is asserted.
+ * The dates are the first days of the four Persian seasons. Only Tehran has a checksum-pinned annual source dataset in this repository. The other city values remain unverified candidates pending binary PDF verification and page-image review. No accuracy threshold is asserted.
  *
  * Sunset is compared with the MWL sunset convention, matching the upstream
  * RTLY-Kit test. Fajr, sunrise, Dhuhr and Maghrib use TimeMate's Tehran preset.
@@ -36,13 +36,13 @@ class ProvisionalUtMultiCityDiagnosticTest {
         val method: PrayerCalculationMethod
     )
 
-    // Transcribed from the official UT PDFs linked in docs/prayer-engine/UT_1405_OFFICIAL_SOURCES.md.
-    // Values follow PDF column order; source-file checksums are still pending.
+    // Candidate values pending direct PDF byte/hash and page-image verification.
+    // Do not treat these rows as official golden fixtures.
     private val rows = listOf(
         Row("tehran", "2026-03-21", "04:43", "06:07", "12:12", "18:17", "18:35"),
-        Row("tehran", "2026-06-22", "03:25", "05:05", "12:11", "19:16", "19:36"),
-        Row("tehran", "2026-09-23", "04:54", "06:18", "11:49", "17:19", "17:38"),
-        Row("tehran", "2026-12-22", "05:44", "07:11", "12:16", "17:20", "17:39"),
+        Row("tehran", "2026-06-22", "03:02", "04:49", "12:06", "19:23", "19:45"),
+        Row("tehran", "2026-09-23", "04:29", "05:53", "11:56", "18:00", "18:18"),
+        Row("tehran", "2026-12-22", "05:41", "07:11", "12:03", "16:55", "17:15"),
         Row("mashhad", "2026-03-21", "04:10", "05:34", "11:39", "17:44", "18:02"),
         Row("mashhad", "2026-06-22", "02:50", "04:31", "11:38", "18:45", "19:05"),
         Row("mashhad", "2026-09-23", "04:21", "05:46", "11:16", "16:46", "17:04"),
@@ -58,7 +58,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
     )
 
     @Test
-    fun reportsProvisionalThirdPartyRowsAgainstProductionKotlinEngine() {
+    fun reportsUnverifiedMultiCityCandidatesAgainstProductionKotlinEngine() {
         assertEquals("Expected four cities × four seasonal dates", 16, rows.size)
         assertEquals(16, rows.map { "${it.cityId}/${it.date}" }.toSet().size)
 
@@ -106,10 +106,10 @@ class ProvisionalUtMultiCityDiagnosticTest {
                 val absoluteDifference = abs(signedDifference)
 
                 println(
-                    "UT1405_OFFICIAL_PDF_CANDIDATE|city=${row.cityId}|date=${row.date}" +
+                    "UT1405_MULTI_CITY_CANDIDATE|city=${row.cityId}|date=${row.date}" +
                         "|event=${comparison.name}|source=${comparison.expected}" +
                         "|calculated=${actual}|signedDiffMinutes=${signedDifference}" +
-                        "|absDiffMinutes=${absoluteDifference}|status=OFFICIAL_PDF_HASH_PENDING"
+                        "|absDiffMinutes=${absoluteDifference}|status=SOURCE_TRANSCRIPTION_REQUIRES_REVIEW"
                 )
                 reportLines += listOf(row.cityId, row.date, comparison.name, comparison.expected, actual.toString(), signedDifference.toString(), absoluteDifference.toString(), "OFFICIAL_PDF_HASH_PENDING").joinToString(",")
                 citySummaries.getOrPut(row.cityId) { mutableListOf() }.add(absoluteDifference)
@@ -141,11 +141,12 @@ class ProvisionalUtMultiCityDiagnosticTest {
         println("UT1405_OFFICIAL_PDF_CANDIDATE_REPORT=${reportFile.path}")
         println(
             "UT1405_OFFICIAL_PDF_CANDIDATE_FINAL|cities=${citySummaries.size}|rows=${rows.size}" +
-                "|comparisons=$comparisonsCount|accuracyVerdict=NOT_ESTABLISHED_HASH_PENDING"
+                "|comparisons=$comparisonsCount|accuracyVerdict=NOT_ESTABLISHED_SOURCE_REVIEW_PENDING"
         )
 
-        // This is a diagnostic harness only. No source-backed tolerance is
-        // asserted until the four official PDFs and their checksums are obtained.
+        // This is a diagnostic harness only. The report is expected to expose source or
+        // calculation mismatches; no accuracy verdict is possible until all PDFs
+        // are checksum-pinned and the selected rows are reviewed against page images.
         assertTrue(citySummaries.keys.containsAll(listOf("tehran", "mashhad", "isfahan", "shiraz")))
     }
 }
