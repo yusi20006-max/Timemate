@@ -1,7 +1,7 @@
 # Official University of Tehran prayer-time sources: 1405
 
 **Issue:** #38  
-**Evidence status:** Official source pages and direct PDF links verified; local PDF-byte SHA-256 verification is still pending for three cities. The existing Tehran source checksum is recorded separately below.  
+**Evidence status:** Official source index and direct PDF URLs identified. Tehran's 365-day checksum-pinned dataset is available in the repository. The other three city PDF byte hashes and candidate row transcriptions remain unverified.  
 **Reviewed:** 2026-12-25
 
 ## Authority and source index
@@ -60,7 +60,7 @@ The current 80-comparison diagnostic compares the first five events. Religious m
 - Mehr 1: PDF page 7, row 1 in each city PDF.
 - Dey 1: PDF page 10, row 1 in each city PDF.
 
-All times are copied as printed. No third-party table or calculated output is used to fill a missing source cell.
+Important: the latest CI diagnostic showed large mismatches in the candidate rows (up to 41 minutes). The rows for Mashhad, Isfahan and Shiraz are not verified against the source PDF page images. Tehran's four rows have been corrected against the repository's checksum-pinned annual Tehran dataset. Do not treat remaining rows as official golden fixtures.
 
 ## Remaining provenance gate
 
@@ -70,7 +70,7 @@ Before promoting these rows to checksum-pinned official fixtures:
 2. Compute SHA-256 from the downloaded bytes and verify the response is a 12-page PDF.
 3. Re-check the Tehran checksum against the exact currently linked PDF.
 4. Save the hashes and retrieval date in this document.
-5. Have the row transcription reviewed against the PDF page image, not just extracted text.
-6. Only then change the test status from `OFFICIAL_PDF_HASH_PENDING` and establish a source-backed tolerance.
+5. Have every candidate row transcription reviewed against the PDF page image, not just extracted text.
+6. Correct the large mismatches reported by CI before establishing any source-backed tolerance.
 
 The 80-row test currently has no accuracy threshold. A passing run means only that the diagnostic comparisons execute. It does not yet prove the engine meets an official tolerance.
