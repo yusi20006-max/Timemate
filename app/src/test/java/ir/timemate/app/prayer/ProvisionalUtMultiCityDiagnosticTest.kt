@@ -139,7 +139,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
         reportLines += ""
         reportLines += "overall,city_count,row_count,comparison_count,accuracy_verdict"
         reportLines += "overall,${citySummaries.size},${rows.size},$comparisonsCount,NOT_ESTABLISHED"
-        val reportFile = java.io.File("build/reports/prayer-times/official-ut-multicity-80-comparisons.csv")
+        val reportFile = java.io.File("build/reports/prayer-times/official-ut-multicity-96-comparisons.csv")
         reportFile.parentFile?.mkdirs()
         reportFile.writeText(reportLines.joinToString("\n") + "\n", Charsets.UTF_8)
         assertTrue("Official PDF comparison report was not created", reportFile.isFile && reportFile.length() > 0)
