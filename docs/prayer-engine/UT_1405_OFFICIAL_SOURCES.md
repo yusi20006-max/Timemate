@@ -1,8 +1,8 @@
 # Official University of Tehran prayer-time sources: 1405
 
 **Issue:** #38  
-**Evidence status:** Official source index and direct PDF URLs identified. Tehran's 365-day checksum-pinned dataset is available in the repository. The other three city PDF byte hashes and candidate row transcriptions remain unverified.  
-**Reviewed:** 2026-12-25
+**Evidence status:** Four official city PDFs received and inspected. All four are 12-page University of Tehran, Institute of Geophysics calendars. SHA-256 digests are pinned below. Seasonal sample rows were checked against extracted table text and rendered page images.  
+**Reviewed:** 2026-12-26
 
 ## Authority and source index
 
@@ -10,34 +10,57 @@ The University of Tehran Calendar Center's official page lists the 1405 provinci
 
 - Official index: https://calendar.ut.ac.ir/اوقات-شرعی-مراکز-استانها
 - Page title: «اوقات شرعی مراکز استان ها برای سال 1405 هجری شمسی»
-- The index explicitly attributes the adopted calculation to the Calendar Center's council.
+- Each supplied PDF identifies the Islamic Republic of Iran, University of Tehran and Institute of Geophysics.
 - Each city PDF is 12 pages and contains daily Fajr, sunrise, Dhuhr, sunset, Maghrib and religious-midnight columns.
 
-## Pinned direct source URLs
+## Pinned direct source URLs and uploaded-file digests
+
+The byte hashes below were calculated from the four supplied PDF files on 2026-12-26. Each file was confirmed as a 12-page A4 PDF. The first-day seasonal rows on pages 1, 4, 7 and 10 were also reviewed in rendered page images.
 
 | City | Official PDF | PDF pages | Printed coordinates | SHA-256 |
 |---|---|---:|---|---|
-| Tehran | https://calendar.ut.ac.ir/documents/2139738/7098005/Tehran1405.pdf/326ce4fc-cf06-a78d-9d40-e45af83612a4?t=1771052762738 | 12 | 35.70 N, 51.42 E | `2035e940740b28f5f2722274c64b1fff6bcf9892de77fcd3f662a027effa3540` (already pinned in `tools/prayer-times/README.md`; must re-check against this exact URL) |
-| Mashhad | https://calendar.ut.ac.ir/documents/2139738/7098005/Mashhad1405.pdf/0a7ea80c-ad03-5496-a983-3d55bd66b911?t=1771052758861 | 12 | 36.29 N, 59.62 E | PENDING |
-| Isfahan | https://calendar.ut.ac.ir/documents/2139738/7098005/Isfahan1405.pdf/58eb35a1-928a-d23c-fb32-d9dc544dca8c?t=1771052768157 | 12 | 32.65 N, 51.67 E | PENDING |
-| Shiraz | https://calendar.ut.ac.ir/documents/2139738/7098005/Shiraz1405.pdf/c91a775e-dbac-ee88-a02a-73c28751fa3d?t=1771052761948 | 12 | 29.61 N, 52.53 E | PENDING |
+| Tehran | https://calendar.ut.ac.ir/documents/2139738/7098005/Tehran1405.pdf/326ce4fc-cf06-a78d-9d40-e45af83612a4?t=1771052762738 | 12 | 35.70 N, 51.42 E | `2035e940740b28f5f2722274c64b1fff6bcf9892de77fcd3f662a027effa3540` |
+| Mashhad | https://calendar.ut.ac.ir/documents/2139738/7098005/Mashhad1405.pdf/0a7ea80c-ad03-5496-a983-3d55bd66b911?t=1771052758861 | 12 | 36.29 N, 59.62 E | `a4710277f44178fa7d2f04763965dbc208e452d00baa08555ba33e423dd21456` |
+| Isfahan | https://calendar.ut.ac.ir/documents/2139738/7098005/Isfahan1405.pdf/58eb35a1-928a-d23c-fb32-d9dc544dca8c?t=1771052768157 | 12 | 32.65 N, 51.67 E | `050f5abbd6ae7a470c3379c83cd28ddca20a38564e0ed9523939631c8ef9c876` |
+| Shiraz | https://calendar.ut.ac.ir/documents/2139738/7098005/Shiraz1405.pdf/c91a775e-dbac-ee88-a02a-73c28751fa3d?t=1771052761948 | 12 | 29.61 N, 52.53 E | `550e0e1c515abcde01cad3146ea07a8c0a58798f8cd803976d878d0f0958c9f2` |
 
-The coordinates above are copied from each PDF's printed footer, not from TimeMate's city registry. The exact PDF URL, not a third-party prayer-time page, is the source identity.
+The coordinates above are copied from each PDF's printed footer, not from TimeMate's city registry. The exact PDF URL and its downloaded bytes identify the source; the digests above identify the supplied copies.
 
-## Corrected seasonal sample dates
+## Seasonal sample dates and page mapping
 
-The previous diagnostic used incorrect Gregorian labels for three rows per city. The source rows it had copied corresponded to the first day of Khordad, Shahrivar and Azar. This was detected by matching the old times to the official PDF month headings. The diagnostic now uses the first day of each of the four Persian seasons:
-
-| Persian date | Gregorian date | PDF page index | PDF row |
+| Persian date | Gregorian date | PDF page (1-based) | Row |
 |---|---|---:|---:|
-| 1405-01-01 (Farvardin 1) | 2026-03-21 | 0 | 1 |
-| 1405-04-01 (Tir 1) | 2026-06-22 | 3 | 1 |
-| 1405-07-01 (Mehr 1) | 2026-09-23 | 6 | 1 |
-| 1405-10-01 (Dey 1) | 2026-12-22 | 9 | 1 |
+| 1405-01-01 (Farvardin 1) | 2026-03-21 | 1 | 1 |
+| 1405-04-01 (Tir 1) | 2026-06-22 | 4 | 1 |
+| 1405-07-01 (Mehr 1) | 2026-09-23 | 7 | 1 |
+| 1405-10-01 (Dey 1) | 2026-12-22 | 10 | 1 |
 
 These are the first calendar days of the four Persian seasons, not the exact astronomical equinox/solstice instants.
 
-## Event and extraction conventions
+## Transcribed official reference rows
+
+Times are in local civil time as printed in the PDFs. Column order is Fajr, sunrise, Dhuhr, sunset, Maghrib.
+
+| City | Persian date | Fajr | Sunrise | Dhuhr | Sunset | Maghrib |
+|---|---|---:|---:|---:|---:|---:|
+| Tehran | 1405-01-01 | 04:43 | 06:07 | 12:12 | 18:17 | 18:35 |
+| Tehran | 1405-04-01 | 03:02 | 04:49 | 12:06 | 19:24 | 19:45 |
+| Tehran | 1405-07-01 | 04:29 | 05:53 | 11:57 | 18:00 | 18:18 |
+| Tehran | 1405-10-01 | 05:41 | 07:11 | 12:03 | 16:55 | 17:15 |
+| Mashhad | 1405-01-01 | 04:10 | 05:34 | 11:39 | 17:44 | 18:02 |
+| Mashhad | 1405-04-01 | 02:26 | 04:14 | 11:34 | 18:53 | 19:14 |
+| Mashhad | 1405-07-01 | 03:55 | 05:20 | 11:24 | 17:27 | 17:46 |
+| Mashhad | 1405-10-01 | 05:09 | 06:39 | 11:30 | 16:21 | 16:41 |
+| Isfahan | 1405-01-01 | 04:45 | 06:06 | 12:11 | 18:15 | 18:33 |
+| Isfahan | 1405-04-01 | 03:17 | 04:56 | 12:05 | 19:14 | 19:35 |
+| Isfahan | 1405-07-01 | 04:31 | 05:52 | 11:56 | 17:59 | 18:16 |
+| Isfahan | 1405-10-01 | 05:35 | 07:02 | 12:02 | 17:02 | 17:21 |
+| Shiraz | 1405-01-01 | 04:45 | 06:03 | 12:07 | 18:12 | 18:29 |
+| Shiraz | 1405-04-01 | 03:26 | 05:00 | 12:02 | 19:03 | 19:23 |
+| Shiraz | 1405-07-01 | 04:31 | 05:49 | 11:52 | 17:56 | 18:12 |
+| Shiraz | 1405-10-01 | 05:27 | 06:51 | 11:58 | 17:06 | 17:24 |
+
+## Event and comparison conventions
 
 The PDF table columns, in printed order, are:
 
@@ -50,27 +73,13 @@ The PDF table columns, in printed order, are:
 
 The current 80-comparison diagnostic compares the first five events. Religious midnight is present in the official PDFs but is not yet included in this test. Asr and Isha are not separate columns in these official sheets and must not be invented or treated as official reference values.
 
-## Transcription evidence
+The diagnostic compares sunset using the MWL sunset convention, matching the existing upstream test convention; the other four events use TimeMate's Tehran preset. This is a calculation-method comparison, not a claim that the University of Tehran publishes the MWL or Tehran method labels in these PDFs.
 
-- Tehran Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
-- Mashhad Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
-- Isfahan Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
-- Shiraz Farvardin 1: PDF page 1, row 1; PDF extraction line 0.
-- Tir 1: PDF page 4, row 1 in each city PDF.
-- Mehr 1: PDF page 7, row 1 in each city PDF.
-- Dey 1: PDF page 10, row 1 in each city PDF.
+## Verification status and remaining acceptance gate
 
-Important: the latest CI diagnostic showed large mismatches in the candidate rows (up to 41 minutes). The rows for Mashhad, Isfahan and Shiraz are not verified against the source PDF page images. Tehran's four rows have been corrected against the repository's checksum-pinned annual Tehran dataset. Do not treat remaining rows as official golden fixtures.
-
-## Remaining provenance gate
-
-Before promoting these rows to checksum-pinned official fixtures:
-
-1. Download each exact PDF URL as binary.
-2. Compute SHA-256 from the downloaded bytes and verify the response is a 12-page PDF.
-3. Re-check the Tehran checksum against the exact currently linked PDF.
-4. Save the hashes and retrieval date in this document.
-5. Have every candidate row transcription reviewed against the PDF page image, not just extracted text.
-6. Correct the large mismatches reported by CI before establishing any source-backed tolerance.
-
-The 80-row test currently has no accuracy threshold. A passing run means only that the diagnostic comparisons execute. It does not yet prove the engine meets an official tolerance.
+- All four source PDFs are pinned by SHA-256 and confirmed to have 12 pages.
+- The 16 seasonal reference rows above were transcribed from row 1 on PDF pages 1, 4, 7 and 10 and checked against rendered page images.
+- The previous candidate rows for Mashhad, Isfahan and Shiraz were incorrect for three seasonal dates; they have now been replaced with the actual rows from the supplied PDFs.
+- Tehran's June and September rows were also corrected to the exact printed values (including Dhuhr/sunset minutes).
+- The test still has no accuracy threshold. Its CI report measures engine differences; a green run only proves the diagnostic executes.
+- Issue #38 must remain open until the new 80-comparison report is reviewed, discrepancies are explained or fixed, and a defensible tolerance is agreed. Religious midnight coverage can be added as a follow-up comparison before claiming complete coverage of all published events.
