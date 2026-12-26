@@ -41,24 +41,24 @@ These are the first calendar days of the four Persian seasons, not the exact ast
 
 Times are in local civil time as printed in the PDFs. Column order is Fajr, sunrise, Dhuhr, sunset, Maghrib.
 
-| City | Persian date | Fajr | Sunrise | Dhuhr | Sunset | Maghrib |
+| City | Persian date | Fajr | Sunrise | Dhuhr | Sunset | Maghrib | Midnight |
 |---|---|---:|---:|---:|---:|---:|
-| Tehran | 1405-01-01 | 04:43 | 06:07 | 12:12 | 18:17 | 18:35 |
-| Tehran | 1405-04-01 | 03:02 | 04:49 | 12:06 | 19:24 | 19:45 |
-| Tehran | 1405-07-01 | 04:29 | 05:53 | 11:57 | 18:00 | 18:18 |
-| Tehran | 1405-10-01 | 05:41 | 07:11 | 12:03 | 16:55 | 17:15 |
-| Mashhad | 1405-01-01 | 04:10 | 05:34 | 11:39 | 17:44 | 18:02 |
-| Mashhad | 1405-04-01 | 02:26 | 04:14 | 11:34 | 18:53 | 19:14 |
-| Mashhad | 1405-07-01 | 03:55 | 05:20 | 11:24 | 17:27 | 17:46 |
-| Mashhad | 1405-10-01 | 05:09 | 06:39 | 11:30 | 16:21 | 16:41 |
-| Isfahan | 1405-01-01 | 04:45 | 06:06 | 12:11 | 18:15 | 18:33 |
-| Isfahan | 1405-04-01 | 03:17 | 04:56 | 12:05 | 19:14 | 19:35 |
-| Isfahan | 1405-07-01 | 04:31 | 05:52 | 11:56 | 17:59 | 18:16 |
-| Isfahan | 1405-10-01 | 05:35 | 07:02 | 12:02 | 17:02 | 17:21 |
-| Shiraz | 1405-01-01 | 04:45 | 06:03 | 12:07 | 18:12 | 18:29 |
-| Shiraz | 1405-04-01 | 03:26 | 05:00 | 12:02 | 19:03 | 19:23 |
-| Shiraz | 1405-07-01 | 04:31 | 05:49 | 11:52 | 17:56 | 18:12 |
-| Shiraz | 1405-10-01 | 05:27 | 06:51 | 11:58 | 17:06 | 17:24 |
+| Tehran | 1405-01-01 | 04:43 | 06:07 | 12:12 | 18:17 | 18:35  23:29 |
+| Tehran | 1405-04-01 | 03:02 | 04:49 | 12:06 | 19:24 | 19:45  23:13 |
+| Tehran | 1405-07-01 | 04:29 | 05:53 | 11:57 | 18:00 | 18:18  23:15 |
+| Tehran | 1405-10-01 | 05:41 | 07:11 | 12:03 | 16:55 | 17:15  23:18 |
+| Mashhad | 1405-01-01 | 04:10 | 05:34 | 11:39 | 17:44 | 18:02  22:56 |
+| Mashhad | 1405-04-01 | 02:26 | 04:14 | 11:34 | 18:53 | 19:14  22:39 |
+| Mashhad | 1405-07-01 | 03:55 | 05:20 | 11:24 | 17:27 | 17:46  22:42 |
+| Mashhad | 1405-10-01 | 05:09 | 06:39 | 11:30 | 16:21 | 16:41  22:45 |
+| Isfahan | 1405-01-01 | 04:45 | 06:06 | 12:11 | 18:15 | 18:33  23:30 |
+| Isfahan | 1405-04-01 | 03:17 | 04:56 | 12:05 | 19:14 | 19:35  23:16 |
+| Isfahan | 1405-07-01 | 04:31 | 05:52 | 11:56 | 17:59 | 18:16  23:15 |
+| Isfahan | 1405-10-01 | 05:35 | 07:02 | 12:02 | 17:02 | 17:21  23:19 |
+| Shiraz | 1405-01-01 | 04:45 | 06:03 | 12:07 | 18:12 | 18:29  23:28 |
+| Shiraz | 1405-04-01 | 03:26 | 05:00 | 12:02 | 19:03 | 19:23  23:15 |
+| Shiraz | 1405-07-01 | 04:31 | 05:49 | 11:52 | 17:56 | 18:12  23:13 |
+| Shiraz | 1405-10-01 | 05:27 | 06:51 | 11:58 | 17:06 | 17:24  23:17 |
 
 ## Event and comparison conventions
 
@@ -71,9 +71,9 @@ The PDF table columns, in printed order, are:
 5. Maghrib (اذان مغرب)
 6. Religious midnight (نیمه‌شب شرعی)
 
-The current 80-comparison diagnostic compares the first five events. Religious midnight is present in the official PDFs but is not yet included in this test. Asr and Isha are not separate columns in these official sheets and must not be invented or treated as official reference values.
+The 96-comparison diagnostic covers all six published events, including religious midnight. Asr and Isha are not separate columns in these official sheets and must not be invented or treated as official reference values.
 
-The diagnostic compares sunset using the MWL sunset convention, matching the existing upstream test convention; the other four events use TimeMate's Tehran preset. This is a calculation-method comparison, not a claim that the University of Tehran publishes the MWL or Tehran method labels in these PDFs.
+The diagnostic compares sunset using the MWL sunset convention, matching the existing upstream test convention; the other five events use TimeMate's Tehran preset, including its Jafari midnight convention (sunset to following Fajr). This is a calculation-method comparison, not a claim that the University of Tehran publishes the MWL or Tehran method labels in these PDFs.
 
 ## Verification status and remaining acceptance gate
 
@@ -81,5 +81,5 @@ The diagnostic compares sunset using the MWL sunset convention, matching the exi
 - The 16 seasonal reference rows above were transcribed from row 1 on PDF pages 1, 4, 7 and 10 and checked against rendered page images.
 - The previous candidate rows for Mashhad, Isfahan and Shiraz were incorrect for three seasonal dates; they have now been replaced with the actual rows from the supplied PDFs.
 - Tehran's June and September rows were also corrected to the exact printed values (including Dhuhr/sunset minutes).
-- The test still has no accuracy threshold. Its CI report measures engine differences; a green run only proves the diagnostic executes.
-- Issue #38 must remain open until the new 80-comparison report is reviewed, discrepancies are explained or fixed, and a defensible tolerance is agreed. Religious midnight coverage can be added as a follow-up comparison before claiming complete coverage of all published events.
+- The test covers all six events published in the source PDFs but still has no accuracy threshold. Its CI report measures engine differences; a green run only proves the diagnostic executes.
+- Issue #38 must remain open until the new 80-comparison report is reviewed, discrepancies are explained or fixed, and a defensible tolerance is agreed.
