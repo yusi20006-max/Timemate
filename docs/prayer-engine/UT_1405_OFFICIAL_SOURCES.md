@@ -81,5 +81,7 @@ The diagnostic compares sunset using the MWL sunset convention, matching the exi
 - The 16 seasonal reference rows above were transcribed from row 1 on PDF pages 1, 4, 7 and 10 and checked against rendered page images.
 - The previous candidate rows for Mashhad, Isfahan and Shiraz were incorrect for three seasonal dates; they have now been replaced with the actual rows from the supplied PDFs.
 - Tehran's June and September rows were also corrected to the exact printed values (including Dhuhr/sunset minutes).
-- The test covers all six events published in the source PDFs but still has no accuracy threshold. Its CI report measures engine differences; a green run only proves the diagnostic executes.
-- Issue #38 must remain open until the new 80-comparison report is reviewed, discrepancies are explained or fixed, and a defensible tolerance is agreed.
+- The test covers all six events published in the source PDFs across four seasonal sample dates per city. The acceptance threshold is an absolute difference of at most one minute: the source tables publish whole-minute values, so a one-minute allowance accounts for minute-level rounding. The CI test now enforces this threshold for all 96 comparisons. This result applies only to the four-city seasonal sample and does not establish full-year accuracy.
+- Latest 96-comparison CI report: all 96 values are within one minute; maximum absolute difference is 1 minute in each city. Mean absolute differences: Tehran 0.50, Mashhad 0.54, Isfahan 0.50 and Shiraz 0.67 minutes.
+- The one-minute threshold is explicitly enforced in the test and is justified by the source tables' whole-minute precision. It is a seasonal-sample acceptance result, not a full-year accuracy claim.
+- Issue #38 remains open for broader date coverage and any future full-year/multi-city accuracy work.
