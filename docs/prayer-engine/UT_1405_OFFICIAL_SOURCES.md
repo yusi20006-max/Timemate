@@ -18,7 +18,7 @@ The University of Tehran Calendar Center's official page lists the 1405 provinci
 The byte hashes below were calculated from the four supplied PDF files on 2026-12-26. Each file was confirmed as a 12-page A4 PDF. The seasonal anchor rows on pages 1, 4, 7 and 10 were reviewed in rendered page images; the monthly expansion uses page 1 of each of the 12 monthly sheets.
 
 | City | Official PDF | PDF pages | Printed coordinates | SHA-256 |
-|---|---|---:|---:|---:|---:|---:|---:|
+|---|---|---:|---|---|
 | Tehran | https://calendar.ut.ac.ir/documents/2139738/7098005/Tehran1405.pdf/326ce4fc-cf06-a78d-9d40-e45af83612a4?t=1771052762738 | 12 | 35.70 N, 51.42 E | `2035e940740b28f5f2722274c64b1fff6bcf9892de77fcd3f662a027effa3540` |
 | Mashhad | https://calendar.ut.ac.ir/documents/2139738/7098005/Mashhad1405.pdf/0a7ea80c-ad03-5496-a983-3d55bd66b911?t=1771052758861 | 12 | 36.29 N, 59.62 E | `a4710277f44178fa7d2f04763965dbc208e452d00baa08555ba33e423dd21456` |
 | Isfahan | https://calendar.ut.ac.ir/documents/2139738/7098005/Isfahan1405.pdf/58eb35a1-928a-d23c-fb32-d9dc544dca8c?t=1771052768157 | 12 | 32.65 N, 51.67 E | `050f5abbd6ae7a470c3379c83cd28ddca20a38564e0ed9523939631c8ef9c876` |
@@ -29,7 +29,7 @@ The coordinates above are copied from each PDF's printed footer, not from TimeMa
 ## Seasonal sample dates and page mapping
 
 | Persian date | Gregorian date | PDF page (1-based) | Row |
-|---|---|---:|---:|---:|---:|---:|---:|
+|---|---|---:|---:|
 | 1405-01-01 (Farvardin 1) | 2026-03-21 | 1 | 1 |
 | 1405-04-01 (Tir 1) | 2026-06-22 | 4 | 1 |
 | 1405-07-01 (Mehr 1) | 2026-09-23 | 7 | 1 |
@@ -92,7 +92,7 @@ The PDF table columns, in printed order, are:
 5. Maghrib (اذان مغرب)
 6. Religious midnight (نیمه‌شب شرعی)
 
-The 96-comparison diagnostic covers all six published events, including religious midnight. Asr and Isha are not separate columns in these official sheets and must not be invented or treated as official reference values.
+The 288-comparison monthly-anchor regression covers all six published events, including religious midnight. Asr and Isha are not separate columns in these official sheets and must not be invented or treated as official reference values.
 
 The diagnostic compares sunset using the MWL sunset convention, matching the existing upstream test convention; the other five events use TimeMate's Tehran preset, including its Jafari midnight convention (sunset to following Fajr). This is a calculation-method comparison, not a claim that the University of Tehran publishes the MWL or Tehran method labels in these PDFs.
 
@@ -102,7 +102,7 @@ The diagnostic compares sunset using the MWL sunset convention, matching the exi
 - The 16 seasonal reference rows above were transcribed from row 1 on PDF pages 1, 4, 7 and 10 and checked against rendered page images. The expanded test additionally transcribes the first row from all twelve monthly pages for each city.
 - The previous candidate rows for Mashhad, Isfahan and Shiraz were incorrect for three seasonal dates; they have now been replaced with the actual rows from the supplied PDFs.
 - Tehran's June and September rows were also corrected to the exact printed values (including Dhuhr/sunset minutes).
-- The test covers all six events published in the source PDFs across twelve monthly anchor dates per city (48 city/date rows and 288 event comparisons). The acceptance threshold is an absolute difference of at most one minute: the source tables publish whole-minute values, so a one-minute allowance accounts for minute-level rounding. The CI test now enforces this threshold for all 96 comparisons. This result applies only to the four-city monthly-anchor sample and does not establish full-year accuracy.
-- The previous 96-comparison seasonal CI report had all values within one minute. The 288-comparison monthly report is produced by the expanded CI test; its measured results must be recorded after that run completes.
-- The one-minute threshold is explicitly enforced in the test and is justified by the source tables' whole-minute precision. It is a seasonal-sample acceptance result, not a full-year accuracy claim.
-- Issue #38 remains open for broader date coverage and any future full-year/multi-city accuracy work.
+- The test covers all six events published in the source PDFs across twelve monthly anchor dates per city (48 city/date rows and 288 event comparisons). The acceptance threshold is an absolute difference of at most one minute: the source tables publish whole-minute values, so a one-minute allowance accounts for minute-level rounding. The CI test enforces this threshold for all 288 comparisons. This result applies only to the four-city monthly-anchor sample and does not establish full-year daily accuracy.
+- The CI artifact for the 288-comparison monthly report contains 288 event rows, all marked `SOURCE_TRANSCRIPTION_VERIFIED`. Every comparison is within one minute; maximum absolute difference is 1 minute. Mean absolute differences: Tehran 0.38, Mashhad 0.51, Isfahan 0.42 and Shiraz 0.72 minutes; overall mean absolute difference is 0.51 minutes.
+- The one-minute threshold is justified by the source tables' whole-minute precision. It is a monthly-anchor acceptance result, not a full-year accuracy claim.
+- Issue #38 remains open for daily coverage across the full year and any future full-year/multi-city accuracy work.
