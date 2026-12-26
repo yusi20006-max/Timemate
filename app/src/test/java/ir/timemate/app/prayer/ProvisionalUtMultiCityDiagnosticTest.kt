@@ -11,16 +11,17 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /**
- * Diagnostic comparison of transcribed University of Tehran 1405 PDF rows.
+ * Monthly-anchor comparison of transcribed University of Tehran 1405 PDF rows.
  *
- * Source values were checked against the uploaded official city PDFs, their
- * SHA-256 digests, extracted table text, and rendered page images. This test
- * intentionally reports differences without asserting an accuracy tolerance:
- * source transcription and engine accuracy are separate acceptance gates.
+ * The first row of each of the twelve monthly PDF pages is checked against the
+ * production Kotlin engine for four cities. Source PDF hashes and extraction
+ * details are recorded in UT_1405_OFFICIAL_SOURCES.md. The test reports every
+ * event difference and enforces the documented one-minute source-resolution
+ * tolerance for this monthly sample only.
  *
- * Sunset is compared with the MWL sunset convention, matching the upstream
- * RTLY-Kit test. The other five events use TimeMate's Tehran preset, including
- * its Jafari midnight convention (sunset to following Fajr).
+ * Sunset is compared with the existing MWL sunset convention. The other five
+ * events use TimeMate's Tehran preset, including its Jafari midnight
+ * convention (sunset to following Fajr).
  */
 class ProvisionalUtMultiCityDiagnosticTest {
     private data class Row(
@@ -41,8 +42,6 @@ class ProvisionalUtMultiCityDiagnosticTest {
         val method: PrayerCalculationMethod
     )
 
-    // First day of each Persian season, transcribed from the official UT PDFs.
-    // Page mapping and source SHA-256 values are recorded in UT_1405_OFFICIAL_SOURCES.md.
     // First calendar day of each month, transcribed from the official UT PDFs.
     // Each city has twelve monthly anchors; PDF hashes and URLs are documented.
     private val rows = listOf(
