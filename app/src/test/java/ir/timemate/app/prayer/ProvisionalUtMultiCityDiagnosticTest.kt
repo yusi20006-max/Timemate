@@ -19,7 +19,8 @@ import kotlin.math.abs
  * source transcription and engine accuracy are separate acceptance gates.
  *
  * Sunset is compared with the MWL sunset convention, matching the upstream
- * RTLY-Kit test. Fajr, sunrise, Dhuhr and Maghrib use TimeMate's Tehran preset.
+ * RTLY-Kit test. The other five events use TimeMate's Tehran preset, including
+ * its Jafari midnight convention (sunset to following Fajr).
  */
 class ProvisionalUtMultiCityDiagnosticTest {
     private data class Row(
@@ -29,7 +30,8 @@ class ProvisionalUtMultiCityDiagnosticTest {
         val sunrise: String,
         val dhuhr: String,
         val sunset: String,
-        val maghrib: String
+        val maghrib: String,
+        val midnight: String
     )
 
     private data class EventComparison(
@@ -57,7 +59,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
         Row("shiraz", "2026-03-21", "04:45", "06:03", "12:07", "18:12", "18:29"),
         Row("shiraz", "2026-06-22", "03:26", "05:00", "12:02", "19:03", "19:23"),
         Row("shiraz", "2026-09-23", "04:31", "05:49", "11:52", "17:56", "18:12"),
-        Row("shiraz", "2026-12-22", "05:27", "06:51", "11:58", "17:06", "17:24")
+        Row("shiraz", "2026-12-22", "05:27", "06:51", "11:58", "17:06", "17:24", "23:17")
     )
 
     @Test
@@ -89,7 +91,8 @@ class ProvisionalUtMultiCityDiagnosticTest {
                 EventComparison("sunrise", row.sunrise, CalculatedPrayerEvent.SUNRISE, PrayerCalculationMethod.TEHRAN),
                 EventComparison("dhuhr", row.dhuhr, CalculatedPrayerEvent.DHUHR, PrayerCalculationMethod.TEHRAN),
                 EventComparison("sunset", row.sunset, CalculatedPrayerEvent.SUNSET, PrayerCalculationMethod.MWL),
-                EventComparison("maghrib", row.maghrib, CalculatedPrayerEvent.MAGHRIB, PrayerCalculationMethod.TEHRAN)
+                EventComparison("maghrib", row.maghrib, CalculatedPrayerEvent.MAGHRIB, PrayerCalculationMethod.TEHRAN),
+                EventComparison("midnight", row.midnight, CalculatedPrayerEvent.MIDNIGHT, PrayerCalculationMethod.TEHRAN)
             )
 
             events.forEach { comparison ->
@@ -120,7 +123,7 @@ class ProvisionalUtMultiCityDiagnosticTest {
             }
         }
 
-        assertEquals("Five events per each of sixteen rows", 80, comparisonsCount)
+        assertEquals("Six published events per each of sixteen rows", 96, comparisonsCount)
         citySummaries.toSortedMap().forEach { (city, differences) ->
             println(
                 "UT1405_OFFICIAL_PDF_SUMMARY|city=$city|comparisons=${differences.size}" +
