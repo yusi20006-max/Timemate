@@ -18,7 +18,7 @@ The University of Tehran Calendar Center's official page lists the 1405 provinci
 The byte hashes below were calculated from the four supplied PDF files on 2026-12-26. Each file was confirmed as a 12-page A4 PDF. The first-day seasonal rows on pages 1, 4, 7 and 10 were also reviewed in rendered page images.
 
 | City | Official PDF | PDF pages | Printed coordinates | SHA-256 |
-|---|---|---:|---|---|
+|---|---|---:|---:|---:|---:|---:|---:|
 | Tehran | https://calendar.ut.ac.ir/documents/2139738/7098005/Tehran1405.pdf/326ce4fc-cf06-a78d-9d40-e45af83612a4?t=1771052762738 | 12 | 35.70 N, 51.42 E | `2035e940740b28f5f2722274c64b1fff6bcf9892de77fcd3f662a027effa3540` |
 | Mashhad | https://calendar.ut.ac.ir/documents/2139738/7098005/Mashhad1405.pdf/0a7ea80c-ad03-5496-a983-3d55bd66b911?t=1771052758861 | 12 | 36.29 N, 59.62 E | `a4710277f44178fa7d2f04763965dbc208e452d00baa08555ba33e423dd21456` |
 | Isfahan | https://calendar.ut.ac.ir/documents/2139738/7098005/Isfahan1405.pdf/58eb35a1-928a-d23c-fb32-d9dc544dca8c?t=1771052768157 | 12 | 32.65 N, 51.67 E | `050f5abbd6ae7a470c3379c83cd28ddca20a38564e0ed9523939631c8ef9c876` |
@@ -29,7 +29,7 @@ The coordinates above are copied from each PDF's printed footer, not from TimeMa
 ## Seasonal sample dates and page mapping
 
 | Persian date | Gregorian date | PDF page (1-based) | Row |
-|---|---|---:|---:|
+|---|---|---:|---:|---:|---:|---:|---:|
 | 1405-01-01 (Farvardin 1) | 2026-03-21 | 1 | 1 |
 | 1405-04-01 (Tir 1) | 2026-06-22 | 4 | 1 |
 | 1405-07-01 (Mehr 1) | 2026-09-23 | 7 | 1 |
@@ -39,26 +39,26 @@ These are the first calendar days of the four Persian seasons, not the exact ast
 
 ## Transcribed official reference rows
 
-Times are in local civil time as printed in the PDFs. Column order is Fajr, sunrise, Dhuhr, sunset, Maghrib.
+Times are in local civil time as printed in the PDFs. Column order is Fajr, sunrise, Dhuhr, sunset, Maghrib, religious midnight.
 
 | City | Persian date | Fajr | Sunrise | Dhuhr | Sunset | Maghrib | Midnight |
-|---|---|---:|---:|---:|---:|---:|
-| Tehran | 1405-01-01 | 04:43 | 06:07 | 12:12 | 18:17 | 18:35  23:29 |
-| Tehran | 1405-04-01 | 03:02 | 04:49 | 12:06 | 19:24 | 19:45  23:13 |
-| Tehran | 1405-07-01 | 04:29 | 05:53 | 11:57 | 18:00 | 18:18  23:15 |
-| Tehran | 1405-10-01 | 05:41 | 07:11 | 12:03 | 16:55 | 17:15  23:18 |
-| Mashhad | 1405-01-01 | 04:10 | 05:34 | 11:39 | 17:44 | 18:02  22:56 |
-| Mashhad | 1405-04-01 | 02:26 | 04:14 | 11:34 | 18:53 | 19:14  22:39 |
-| Mashhad | 1405-07-01 | 03:55 | 05:20 | 11:24 | 17:27 | 17:46  22:42 |
-| Mashhad | 1405-10-01 | 05:09 | 06:39 | 11:30 | 16:21 | 16:41  22:45 |
-| Isfahan | 1405-01-01 | 04:45 | 06:06 | 12:11 | 18:15 | 18:33  23:30 |
-| Isfahan | 1405-04-01 | 03:17 | 04:56 | 12:05 | 19:14 | 19:35  23:16 |
-| Isfahan | 1405-07-01 | 04:31 | 05:52 | 11:56 | 17:59 | 18:16  23:15 |
-| Isfahan | 1405-10-01 | 05:35 | 07:02 | 12:02 | 17:02 | 17:21  23:19 |
-| Shiraz | 1405-01-01 | 04:45 | 06:03 | 12:07 | 18:12 | 18:29  23:28 |
-| Shiraz | 1405-04-01 | 03:26 | 05:00 | 12:02 | 19:03 | 19:23  23:15 |
-| Shiraz | 1405-07-01 | 04:31 | 05:49 | 11:52 | 17:56 | 18:12  23:13 |
-| Shiraz | 1405-10-01 | 05:27 | 06:51 | 11:58 | 17:06 | 17:24  23:17 |
+|---|---|---:|---:|---:|---:|---:|---:|
+| Tehran | 1405-01-01 | 04:43 | 06:07 | 12:12 | 18:17 | 18:35  23:29 | 23:29 |
+| Tehran | 1405-04-01 | 03:02 | 04:49 | 12:06 | 19:24 | 19:45  23:13 | 23:13 |
+| Tehran | 1405-07-01 | 04:29 | 05:53 | 11:57 | 18:00 | 18:18  23:15 | 23:15 |
+| Tehran | 1405-10-01 | 05:41 | 07:11 | 12:03 | 16:55 | 17:15  23:18 | 23:18 |
+| Mashhad | 1405-01-01 | 04:10 | 05:34 | 11:39 | 17:44 | 18:02  22:56 | 22:56 |
+| Mashhad | 1405-04-01 | 02:26 | 04:14 | 11:34 | 18:53 | 19:14  22:39 | 22:39 |
+| Mashhad | 1405-07-01 | 03:55 | 05:20 | 11:24 | 17:27 | 17:46  22:42 | 22:42 |
+| Mashhad | 1405-10-01 | 05:09 | 06:39 | 11:30 | 16:21 | 16:41  22:45 | 22:45 |
+| Isfahan | 1405-01-01 | 04:45 | 06:06 | 12:11 | 18:15 | 18:33  23:30 | 23:30 |
+| Isfahan | 1405-04-01 | 03:17 | 04:56 | 12:05 | 19:14 | 19:35  23:16 | 23:16 |
+| Isfahan | 1405-07-01 | 04:31 | 05:52 | 11:56 | 17:59 | 18:16  23:15 | 23:15 |
+| Isfahan | 1405-10-01 | 05:35 | 07:02 | 12:02 | 17:02 | 17:21  23:19 | 23:19 |
+| Shiraz | 1405-01-01 | 04:45 | 06:03 | 12:07 | 18:12 | 18:29  23:28 | 23:28 |
+| Shiraz | 1405-04-01 | 03:26 | 05:00 | 12:02 | 19:03 | 19:23  23:15 | 23:15 |
+| Shiraz | 1405-07-01 | 04:31 | 05:49 | 11:52 | 17:56 | 18:12  23:13 | 23:13 |
+| Shiraz | 1405-10-01 | 05:27 | 06:51 | 11:58 | 17:06 | 17:24  23:17 | 23:17 |
 
 ## Event and comparison conventions
 
