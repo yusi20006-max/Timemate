@@ -11,9 +11,12 @@ import java.time.temporal.ChronoUnit
 import kotlin.math.abs
 
 /**
- * Diagnostic-only comparison of candidate multi-city rows. The CI report exposed large mismatches for 60 of 80 event comparisons, so these candidate rows must not be treated as verified official transcriptions.
+ * Diagnostic comparison of transcribed University of Tehran 1405 PDF rows.
  *
- * The dates are the first days of the four Persian seasons. Only Tehran has a checksum-pinned annual source dataset in this repository. The other city values remain unverified candidates pending binary PDF verification and page-image review. No accuracy threshold is asserted.
+ * Source values were checked against the uploaded official city PDFs, their
+ * SHA-256 digests, extracted table text, and rendered page images. This test
+ * intentionally reports differences without asserting an accuracy tolerance:
+ * source transcription and engine accuracy are separate acceptance gates.
  *
  * Sunset is compared with the MWL sunset convention, matching the upstream
  * RTLY-Kit test. Fajr, sunrise, Dhuhr and Maghrib use TimeMate's Tehran preset.
@@ -36,29 +39,29 @@ class ProvisionalUtMultiCityDiagnosticTest {
         val method: PrayerCalculationMethod
     )
 
-    // Candidate values pending direct PDF byte/hash and page-image verification.
-    // Do not treat these rows as official golden fixtures.
+    // First day of each Persian season, transcribed from the official UT PDFs.
+    // Page mapping and source SHA-256 values are recorded in UT_1405_OFFICIAL_SOURCES.md.
     private val rows = listOf(
         Row("tehran", "2026-03-21", "04:43", "06:07", "12:12", "18:17", "18:35"),
-        Row("tehran", "2026-06-22", "03:02", "04:49", "12:06", "19:23", "19:45"),
-        Row("tehran", "2026-09-23", "04:29", "05:53", "11:56", "18:00", "18:18"),
+        Row("tehran", "2026-06-22", "03:02", "04:49", "12:06", "19:24", "19:45"),
+        Row("tehran", "2026-09-23", "04:29", "05:53", "11:57", "18:00", "18:18"),
         Row("tehran", "2026-12-22", "05:41", "07:11", "12:03", "16:55", "17:15"),
         Row("mashhad", "2026-03-21", "04:10", "05:34", "11:39", "17:44", "18:02"),
-        Row("mashhad", "2026-06-22", "02:50", "04:31", "11:38", "18:45", "19:05"),
-        Row("mashhad", "2026-09-23", "04:21", "05:46", "11:16", "16:46", "17:04"),
-        Row("mashhad", "2026-12-22", "05:12", "06:40", "11:43", "16:46", "17:05"),
+        Row("mashhad", "2026-06-22", "02:26", "04:14", "11:34", "18:53", "19:14"),
+        Row("mashhad", "2026-09-23", "03:55", "05:20", "11:24", "17:27", "17:46"),
+        Row("mashhad", "2026-12-22", "05:09", "06:39", "11:30", "16:21", "16:41"),
         Row("isfahan", "2026-03-21", "04:45", "06:06", "12:11", "18:15", "18:33"),
-        Row("isfahan", "2026-06-22", "03:37", "05:11", "12:10", "19:08", "19:27"),
-        Row("isfahan", "2026-09-23", "04:52", "06:13", "11:48", "17:22", "17:39"),
-        Row("isfahan", "2026-12-22", "05:40", "07:04", "12:15", "17:25", "17:44"),
+        Row("isfahan", "2026-06-22", "03:17", "04:56", "12:05", "19:14", "19:35"),
+        Row("isfahan", "2026-09-23", "04:31", "05:52", "11:56", "17:59", "18:16"),
+        Row("isfahan", "2026-12-22", "05:35", "07:02", "12:02", "17:02", "17:21"),
         Row("shiraz", "2026-03-21", "04:45", "06:03", "12:07", "18:12", "18:29"),
-        Row("shiraz", "2026-06-22", "03:44", "05:14", "12:06", "18:58", "19:17"),
-        Row("shiraz", "2026-09-23", "04:48", "06:07", "11:44", "17:22", "17:39"),
-        Row("shiraz", "2026-12-22", "05:33", "06:55", "12:11", "17:28", "17:46")
+        Row("shiraz", "2026-06-22", "03:26", "05:00", "12:02", "19:03", "19:23"),
+        Row("shiraz", "2026-09-23", "04:31", "05:49", "11:52", "17:56", "18:12"),
+        Row("shiraz", "2026-12-22", "05:27", "06:51", "11:58", "17:06", "17:24")
     )
 
     @Test
-    fun reportsUnverifiedMultiCityCandidatesAgainstProductionKotlinEngine() {
+    fun reportsOfficialUtPdfRowsAgainstProductionKotlinEngine() {
         assertEquals("Expected four cities × four seasonal dates", 16, rows.size)
         assertEquals(16, rows.map { "${it.cityId}/${it.date}" }.toSet().size)
 
@@ -106,12 +109,12 @@ class ProvisionalUtMultiCityDiagnosticTest {
                 val absoluteDifference = abs(signedDifference)
 
                 println(
-                    "UT1405_MULTI_CITY_CANDIDATE|city=${row.cityId}|date=${row.date}" +
+                    "UT1405_OFFICIAL_PDF|city=${row.cityId}|date=${row.date}" +
                         "|event=${comparison.name}|source=${comparison.expected}" +
                         "|calculated=${actual}|signedDiffMinutes=${signedDifference}" +
-                        "|absDiffMinutes=${absoluteDifference}|status=SOURCE_TRANSCRIPTION_REQUIRES_REVIEW"
+                        "|absDiffMinutes=${absoluteDifference}|status=SOURCE_TRANSCRIPTION_VERIFIED"
                 )
-                reportLines += listOf(row.cityId, row.date, comparison.name, comparison.expected, actual.toString(), signedDifference.toString(), absoluteDifference.toString(), "OFFICIAL_PDF_HASH_PENDING").joinToString(",")
+                reportLines += listOf(row.cityId, row.date, comparison.name, comparison.expected, actual.toString(), signedDifference.toString(), absoluteDifference.toString(), "SOURCE_TRANSCRIPTION_VERIFIED").joinToString(",")
                 citySummaries.getOrPut(row.cityId) { mutableListOf() }.add(absoluteDifference)
                 comparisonsCount++
             }
@@ -120,33 +123,31 @@ class ProvisionalUtMultiCityDiagnosticTest {
         assertEquals("Five events per each of sixteen rows", 80, comparisonsCount)
         citySummaries.toSortedMap().forEach { (city, differences) ->
             println(
-                "UT1405_OFFICIAL_PDF_CANDIDATE_SUMMARY|city=$city|comparisons=${differences.size}" +
+                "UT1405_OFFICIAL_PDF_SUMMARY|city=$city|comparisons=${differences.size}" +
                     "|maxAbsDiffMinutes=${differences.maxOrNull()}" +
-                    "|meanAbsDiffMinutes=${"%.2f".format(java.util.Locale.ROOT, differences.average())}" +
-                    "|status=OFFICIAL_PDF_HASH_PENDING"
+                    "|meanAbsDiffMinutes=${"%.2f".format(java.util.Locale.ROOT, differences.average())}"
             )
         }
         reportLines += ""
         reportLines += "city_summary,comparisons,max_absolute_difference_minutes,mean_absolute_difference_minutes,verification_status"
         citySummaries.toSortedMap().forEach { (city, differences) ->
-            reportLines += listOf(city, differences.size.toString(), differences.maxOrNull().toString(), "%.2f".format(java.util.Locale.ROOT, differences.average()), "OFFICIAL_PDF_HASH_PENDING").joinToString(",")
+            reportLines += listOf(city, differences.size.toString(), differences.maxOrNull().toString(), "%.2f".format(java.util.Locale.ROOT, differences.average()), "SOURCE_TRANSCRIPTION_VERIFIED").joinToString(",")
         }
         reportLines += ""
         reportLines += "overall,city_count,row_count,comparison_count,accuracy_verdict"
         reportLines += "overall,${citySummaries.size},${rows.size},$comparisonsCount,NOT_ESTABLISHED"
-        val reportFile = java.io.File("build/reports/prayer-times/provisional-multicity-80-comparisons.csv")
+        val reportFile = java.io.File("build/reports/prayer-times/official-ut-multicity-80-comparisons.csv")
         reportFile.parentFile?.mkdirs()
         reportFile.writeText(reportLines.joinToString("\n") + "\n", Charsets.UTF_8)
-        assertTrue("Diagnostic CSV report was not created", reportFile.isFile && reportFile.length() > 0)
-        println("UT1405_OFFICIAL_PDF_CANDIDATE_REPORT=${reportFile.path}")
+        assertTrue("Official PDF comparison report was not created", reportFile.isFile && reportFile.length() > 0)
+        println("UT1405_OFFICIAL_PDF_REPORT=${reportFile.path}")
         println(
-            "UT1405_OFFICIAL_PDF_CANDIDATE_FINAL|cities=${citySummaries.size}|rows=${rows.size}" +
-                "|comparisons=$comparisonsCount|accuracyVerdict=NOT_ESTABLISHED_SOURCE_REVIEW_PENDING"
+            "UT1405_OFFICIAL_PDF_FINAL|cities=${citySummaries.size}|rows=${rows.size}" +
+                "|comparisons=$comparisonsCount|accuracyVerdict=NOT_ESTABLISHED"
         )
 
-        // This is a diagnostic harness only. The report is expected to expose source or
-        // calculation mismatches; no accuracy verdict is possible until all PDFs
-        // are checksum-pinned and the selected rows are reviewed against page images.
+        // Source transcription is now pinned; engine tolerance still requires
+        // review of this report and a separately justified acceptance threshold.
         assertTrue(citySummaries.keys.containsAll(listOf("tehran", "mashhad", "isfahan", "shiraz")))
     }
 }
