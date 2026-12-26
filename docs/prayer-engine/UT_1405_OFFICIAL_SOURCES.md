@@ -1,7 +1,7 @@
 # Official University of Tehran prayer-time sources: 1405
 
 **Issue:** #38  
-**Evidence status:** Four official city PDFs received and inspected. All four are 12-page University of Tehran, Institute of Geophysics calendars. SHA-256 digests are pinned below. Seasonal sample rows were checked against extracted table text and rendered page images.  
+**Evidence status:** Four official city PDFs received and inspected. All four are 12-page University of Tehran, Institute of Geophysics calendars. SHA-256 digests are pinned below. All 12 monthly pages per city were text-extracted; the first row of every page was selected for the expanded monthly sample and checked against the extracted table text.  
 **Reviewed:** 2026-12-26
 
 ## Authority and source index
@@ -15,7 +15,7 @@ The University of Tehran Calendar Center's official page lists the 1405 provinci
 
 ## Pinned direct source URLs and uploaded-file digests
 
-The byte hashes below were calculated from the four supplied PDF files on 2026-12-26. Each file was confirmed as a 12-page A4 PDF. The first-day seasonal rows on pages 1, 4, 7 and 10 were also reviewed in rendered page images.
+The byte hashes below were calculated from the four supplied PDF files on 2026-12-26. Each file was confirmed as a 12-page A4 PDF. The seasonal anchor rows on pages 1, 4, 7 and 10 were reviewed in rendered page images; the monthly expansion uses page 1 of each of the 12 monthly sheets.
 
 | City | Official PDF | PDF pages | Printed coordinates | SHA-256 |
 |---|---|---:|---:|---:|---:|---:|---:|
@@ -36,6 +36,27 @@ The coordinates above are copied from each PDF's printed footer, not from TimeMa
 | 1405-10-01 (Dey 1) | 2026-12-22 | 10 | 1 |
 
 These are the first calendar days of the four Persian seasons, not the exact astronomical equinox/solstice instants.
+
+## Monthly anchor expansion
+
+Each of the four supplied PDFs contains 365 daily data rows, distributed across twelve monthly pages (31, 31, 31, 31, 31, 31, 30, 30, 30, 30, 30 and 29 rows). Text extraction found exactly 365 six-event rows in each PDF. The expanded regression sample uses the first daily row on every page: twelve dates per city, 48 city/date rows and 288 event comparisons.
+
+| PDF page | Persian month / day | Gregorian date |
+|---:|---|---|
+| 1 | 1405-01-01 Farvardin | 2026-03-21 |
+| 2 | 1405-02-01 Ordibehesht | 2026-04-21 |
+| 3 | 1405-03-01 Khordad | 2026-05-22 |
+| 4 | 1405-04-01 Tir | 2026-06-22 |
+| 5 | 1405-05-01 Mordad | 2026-07-23 |
+| 6 | 1405-06-01 Shahrivar | 2026-08-23 |
+| 7 | 1405-07-01 Mehr | 2026-09-23 |
+| 8 | 1405-08-01 Aban | 2026-10-23 |
+| 9 | 1405-09-01 Azar | 2026-11-22 |
+| 10 | 1405-10-01 Dey | 2026-12-22 |
+| 11 | 1405-11-01 Bahman | 2027-01-21 |
+| 12 | 1405-12-01 Esfand | 2027-02-20 |
+
+The 48 exact source rows are embedded in the deterministic Kotlin regression test. They are the first daily row from each monthly PDF page, not calculated or interpolated values. This increases month coverage but does not yet compare every day of the year; all 365 source rows per city remain available in the supplied PDFs for a later full-year fixture.
 
 ## Transcribed official reference rows
 
@@ -78,10 +99,10 @@ The diagnostic compares sunset using the MWL sunset convention, matching the exi
 ## Verification status and remaining acceptance gate
 
 - All four source PDFs are pinned by SHA-256 and confirmed to have 12 pages.
-- The 16 seasonal reference rows above were transcribed from row 1 on PDF pages 1, 4, 7 and 10 and checked against rendered page images.
+- The 16 seasonal reference rows above were transcribed from row 1 on PDF pages 1, 4, 7 and 10 and checked against rendered page images. The expanded test additionally transcribes the first row from all twelve monthly pages for each city.
 - The previous candidate rows for Mashhad, Isfahan and Shiraz were incorrect for three seasonal dates; they have now been replaced with the actual rows from the supplied PDFs.
 - Tehran's June and September rows were also corrected to the exact printed values (including Dhuhr/sunset minutes).
-- The test covers all six events published in the source PDFs across four seasonal sample dates per city. The acceptance threshold is an absolute difference of at most one minute: the source tables publish whole-minute values, so a one-minute allowance accounts for minute-level rounding. The CI test now enforces this threshold for all 96 comparisons. This result applies only to the four-city seasonal sample and does not establish full-year accuracy.
-- Latest 96-comparison CI report: all 96 values are within one minute; maximum absolute difference is 1 minute in each city. Mean absolute differences: Tehran 0.50, Mashhad 0.54, Isfahan 0.50 and Shiraz 0.67 minutes.
+- The test covers all six events published in the source PDFs across twelve monthly anchor dates per city (48 city/date rows and 288 event comparisons). The acceptance threshold is an absolute difference of at most one minute: the source tables publish whole-minute values, so a one-minute allowance accounts for minute-level rounding. The CI test now enforces this threshold for all 96 comparisons. This result applies only to the four-city monthly-anchor sample and does not establish full-year accuracy.
+- The previous 96-comparison seasonal CI report had all values within one minute. The 288-comparison monthly report is produced by the expanded CI test; its measured results must be recorded after that run completes.
 - The one-minute threshold is explicitly enforced in the test and is justified by the source tables' whole-minute precision. It is a seasonal-sample acceptance result, not a full-year accuracy claim.
 - Issue #38 remains open for broader date coverage and any future full-year/multi-city accuracy work.
