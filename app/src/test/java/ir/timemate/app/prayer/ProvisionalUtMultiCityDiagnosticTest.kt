@@ -99,8 +99,15 @@ class ProvisionalUtMultiCityDiagnosticTest {
     fun reportsOfficialUtPdfRowsAgainstProductionKotlinEngine() {
         assertEquals("Expected four cities × twelve monthly dates", 48, rows.size)
         assertEquals(48, rows.map { "${it.cityId}/${it.date}" }.toSet().size)
+        val expectedMonthlyDates = listOf(
+            "2026-03-21", "2026-04-21", "2026-05-22", "2026-06-22",
+            "2026-07-23", "2026-08-23", "2026-09-23", "2026-10-23",
+            "2026-11-22", "2026-12-22", "2027-01-21", "2027-02-20"
+        )
         listOf("tehran", "mashhad", "isfahan", "shiraz").forEach { city ->
-            assertEquals("Twelve monthly anchors for $city", 12, rows.count { it.cityId == city })
+            val cityDates = rows.filter { it.cityId == city }.map { it.date }.sorted()
+            assertEquals("Twelve monthly anchors for $city", 12, cityDates.size)
+            assertEquals("Every Persian month must have exactly its expected anchor for $city", expectedMonthlyDates, cityDates)
         }
 
         val citySummaries = mutableMapOf<String, MutableList<Long>>()
