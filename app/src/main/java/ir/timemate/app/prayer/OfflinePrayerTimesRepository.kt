@@ -15,9 +15,16 @@ class OfflinePrayerTimesRepository(context: android.content.Context) {
     private val timeFormatter = DateTimeFormatter.ofPattern("HH:mm", Locale.ROOT)
 
     fun load(city: PrayerCity, date: LocalDate): PrayerTimesDay? {
-        if (city.id == "tehran" && date >= LocalDate.parse("2026-03-21") && date <= LocalDate.parse("2027-03-20")) {
-            official.loadBundledYearBlocking(city)
-            official.day(city, date.toString())?.let { return it }
+        when (val resolution = PrayerDatasetRegistry.resolver.resolve(city.id, date)) {
+            is PrayerDatasetResolution.Selected -> {
+                // Dataset-specific adapters can be added without changing year selection.
+                if (resolution.dataset.id == "ut-tehran-1405-v1") {
+                    official.loadBundledYearBlocking(city)
+                    official.day(city, date.toString())?.let { return it }
+                }
+            }
+            PrayerDatasetResolution.NoDatasetForDate,
+            is PrayerDatasetResolution.CityNotCovered -> Unit
         }
         return calculate(city, date)
     }
@@ -53,7 +60,8 @@ class OfflinePrayerTimesRepository(context: android.content.Context) {
             sunset = values[3]!!,
             maghrib = values[4]!!,
             midnight = values[5]!!,
-            sourceUrl = "offline://timemate/prayer-calculation"
+            sourceUrl = "offline://timemate/prayer-calculation",
+            dataOrigin = PrayerTimesDataOrigin.LIVE_CALCULATION
         ).takeIf { it.hasValidTimes() }
     }.getOrNull()
 }

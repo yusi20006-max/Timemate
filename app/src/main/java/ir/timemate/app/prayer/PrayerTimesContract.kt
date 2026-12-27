@@ -37,7 +37,10 @@ data class PrayerTimesDay(
     val sunset: String,
     val maghrib: String,
     val midnight: String,
-    val sourceUrl: String = PrayerTimesSource.OFFICIAL_PAGE
+    val sourceUrl: String = PrayerTimesSource.OFFICIAL_PAGE,
+    val dataOrigin: PrayerTimesDataOrigin = PrayerTimesDataOrigin.LIVE_CALCULATION,
+    val datasetId: String? = null,
+    val datasetVersion: Int? = null
 ) {
     fun hasValidTimes(): Boolean {
         val values = listOf(fajr, sunrise, dhuhr, sunset, maghrib, midnight)
