@@ -69,7 +69,10 @@ object BundledPrayerTimesParser {
                 sunset = format(values[3]),
                 maghrib = format(values[4]),
                 midnight = format(values[5]),
-                sourceUrl = PrayerTimesSource.OFFICIAL_PAGE
+                sourceUrl = PrayerTimesSource.OFFICIAL_PAGE,
+                dataOrigin = PrayerTimesDataOrigin.OFFICIAL_REFERENCE,
+                datasetId = "ut-tehran-1405-v1",
+                datasetVersion = 1
             )
         }
         if (result.size != 365 || result.any { !it.hasValidTimes() || !it.hasOfficialSource() }) return emptyList()
