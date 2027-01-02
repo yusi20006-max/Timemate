@@ -62,6 +62,9 @@ jobs:
       - name: Validate bundled official Tehran dataset
         run: python3 tools/prayer-times/validate_tehran_asset.py
 
+      - name: Validate four-city official UT 1405 full-year fixture
+        run: python3 tools/prayer-times/build_ut_1405_full_year_fixture.py --fixture app/src/test/resources/prayer/ut-1405-four-city-full-year.txt.gz
+
       - name: Compare Tehran engine against official 1405 tables
         run: python3 tools/prayer-times/compare_tehran_engine_to_official.py
 
@@ -85,6 +88,14 @@ jobs:
         with:
           name: Prayer-UT-Official-Multicity-${{ github.sha }}
           path: app/build/reports/prayer-times/official-ut-multicity-288-monthly-comparisons.csv
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Upload official UT four-city full-year comparison report
+        uses: actions/upload-artifact@v4
+        with:
+          name: Prayer-UT-1405-Full-Year-${{ github.sha }}
+          path: app/build/reports/prayer-times/ut-1405-four-city-full-year-comparisons.csv
           if-no-files-found: error
           retention-days: 30
 
