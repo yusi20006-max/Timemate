@@ -18,11 +18,13 @@ Two coordinate sets are compared independently:
 
 The report is written to `build/reports/prayer-times/tehran-1405-comparison.json`. This is a diagnostic report, not a claim that calculated values are official UT values. No blanket offset is applied and no discrepancy is hidden.
 
-## Scope limitation: other cities
+## Four-city official reference validation
 
-The repository currently contains only the reviewed Tehran 1405 official PDF asset. The official UT portal page is recorded at https://calendar.ut.ac.ir/اوقات-شرعی-مراکز-استانها, but this implementation environment could not retrieve verifiable city-specific PDF files and checksums for other provincial capitals. Therefore this PR does not fabricate multi-city reference fixtures or claim cross-city validation.
+Four official University of Tehran 1405 PDFs were subsequently supplied and checksum-verified for Tehran, Mashhad, Isfahan and Shiraz. A deterministic test fixture now covers every published daily row: 1,460 city/date rows and 8,760 event comparisons. The full source hashes, printed coordinates, extraction rules, visual spot-check scope and discrepancy policy are documented in [UT_1405_FULL_YEAR_VALIDATION.md](UT_1405_FULL_YEAR_VALIDATION.md).
 
-Before adding a city fixture, archive the actual UT PDF and record its direct official URL, retrieval date, SHA-256, city name, source coordinates, timezone, year, and extraction method. The generator must validate the actual PDF contents. Do not copy times from third-party sites or generate reference rows from the engine itself.
+The Android runtime still bundles only the Tehran 1405 dataset. The four-city fixture is test-only and does not silently expand runtime official-data coverage. The full-year Kotlin test evaluates the engine at the coordinates printed in each PDF; the existing 48-row monthly test separately evaluates the app's registered city coordinates.
+
+Do not add a city to the runtime official dataset registry or bundle its values until a separate dataset adapter and source validation are explicitly approved. Do not substitute third-party times or generated values for the official PDF.
 
 ## Method and event caveats
 

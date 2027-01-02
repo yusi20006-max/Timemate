@@ -56,7 +56,7 @@ Each of the four supplied PDFs contains 365 daily data rows, distributed across 
 | 11 | 1405-11-01 Bahman | 2027-01-21 |
 | 12 | 1405-12-01 Esfand | 2027-02-20 |
 
-The 48 exact source rows are embedded in the deterministic Kotlin regression test. They are the first daily row from each monthly PDF page, not calculated or interpolated values. This increases month coverage but does not yet compare every day of the year; all 365 source rows per city remain available in the supplied PDFs for a later full-year fixture.
+The 48 exact source rows are embedded in the deterministic monthly-anchor Kotlin regression test. They are the first daily row from each monthly PDF page, not calculated or interpolated values. A separate full-year regression now covers all 365 daily rows for all four cities; see UT_1405_FULL_YEAR_VALIDATION.md. The monthly-anchor test remains as a complementary check using the app's registered city coordinates.
 
 ## Transcribed official reference rows
 
