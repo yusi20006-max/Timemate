@@ -40,17 +40,18 @@ fixed-interval Umm al-Qura convention.
 
 ## Calculation conventions
 
-- Solar noon is obtained from the solar-position equation of time and east-positive longitude.
-- Sunrise, sunset, Fajr, Isha and angle-based Maghrib use the solar hour-angle equation.
+- Apparent geocentric solar longitude, true obliquity, declination and equation of time use the compact Meeus/NOAA solar terms.
+- Solar noon iterates the equation of time to a millisecond-level fixed point using east-positive longitude.
+- Sunrise, sunset, Fajr, Isha and angle-based Maghrib solve the solar hour-angle equation iteratively, re-evaluating declination at each candidate event instant.
 - Asr altitude is derived from the supplied shadow factor and the absolute latitude/declination difference.
 - Midnight is the temporal midpoint of the selected night interval, using the following civil day's calculated endpoint.
 - Event timestamps are returned in the supplied `ZoneId`; formatting and Persian digit localization remain outside this domain layer.
 
 ## Limits and follow-up
 
-This is a compact solar approximation inherited from the reviewed upstream
-approach. It is not a high-precision ephemeris. Polar-day/night and other
-unreachable events are returned as unavailable. No high-latitude fallback
-policy is applied here. Coordinate provenance, date-boundary/time-zone edge
-validation, and comparison against University of Tehran reference fixtures
-are reserved for Issue #31.
+This is a compact analytic solar approximation, not a full numerical ephemeris.
+The event solver re-evaluates the apparent solar declination at the candidate
+event time rather than holding the solar-noon declination constant. Polar-day/night
+and other unreachable events are returned as unavailable. No high-latitude fallback
+policy is applied here. Full-year comparison against the checksum-pinned University
+of Tehran 1405 fixtures is tracked in Issues #38 and #50.

@@ -12,16 +12,13 @@ import kotlin.math.roundToLong
 
 /** Convention used to define the midpoint of the Islamic night. */
 enum class MidnightConvention {
-    /** Midpoint from sunset to the following sunrise. */
     STANDARD,
-    /** Midpoint from sunset to the following Fajr. */
     JAFARI
 }
 
 /** How Maghrib is defined for a calculation method. */
 sealed interface MaghribConvention {
     data object Sunset : MaghribConvention
-    /** Positive angle means the sun's centre is this many degrees below the horizon. */
     data class SolarAngle(val degrees: Double) : MaghribConvention {
         init {
             require(degrees.isFinite() && degrees in 0.0..30.0) {
@@ -31,12 +28,7 @@ sealed interface MaghribConvention {
     }
 }
 
-/**
- * Explicit, configurable prayer calculation parameters.
- *
- * Fajr/Isha/Maghrib angles are degrees below the horizon. Asr shadowFactor is
- * 1 for the standard method and 2 for the Hanafi method.
- */
+/** Explicit, configurable prayer calculation parameters. */
 data class PrayerCalculationParameters(
     val fajrAngle: Double,
     val ishaAngle: Double,
@@ -53,10 +45,7 @@ data class PrayerCalculationParameters(
     }
 }
 
-/**
- * Presets reviewed from PrayerChime. The Umm al-Qura preset intentionally
- * carries an angle approximation; it is NOT the fixed-interval Umm al-Qura method.
- */
+/** Presets reviewed from PrayerChime. */
 enum class PrayerCalculationMethod(
     val displayName: String,
     val parameters: PrayerCalculationParameters,
@@ -87,12 +76,10 @@ enum class PrayerCalculationMethod(
     )
 }
 
-/** Events returned by the independent astronomical calculator. */
 enum class CalculatedPrayerEvent {
     FAJR, SUNRISE, DHUHR, ASR, SUNSET, MAGHRIB, ISHA, MIDNIGHT
 }
 
-/** An event is either a real calculated instant or explicitly unavailable. */
 sealed interface PrayerEventResult {
     data class Available(val at: ZonedDateTime) : PrayerEventResult
     data class Unavailable(val reason: String) : PrayerEventResult
@@ -112,6 +99,9 @@ data class CalculatedPrayerTimes(
 
 object PrayerCalculationEngine {
     private const val MINUTES_PER_DEGREE = 4.0
+    private const val SECONDS_PER_DEGREE = MINUTES_PER_DEGREE * 60.0
+    private const val NANOS_PER_SECOND = 1_000_000_000.0
+    private const val MAX_EVENT_ITERATIONS = 8
     private const val RADIANS_TO_DEGREES = 180.0 / PI
 
     fun calculate(
@@ -157,23 +147,47 @@ object PrayerCalculationEngine {
     ): Map<CalculatedPrayerEvent, PrayerEventResult> {
         val noon = runCatching { SolarCalculator.solarNoon(date, coordinates, zone) }
             .getOrElse { return unavailableDay("Solar noon unavailable: ${it.message}") }
-        val declination = runCatching {
+        val declinationAtNoon = runCatching {
             SolarCalculator.solarPosition(noon.toInstant()).declinationDegrees
         }.getOrElse { return unavailableDay("Solar position unavailable: ${it.message}") }
 
         fun eventAtAltitude(altitude: Double, afterNoon: Boolean): PrayerEventResult {
-            val angle = SolarCalculator.hourAngleDegrees(
-                coordinates.latitude, declination, altitude
+            fun instantAtHourAngle(angleDegrees: Double): ZonedDateTime {
+                val offsetNanos = (angleDegrees * SECONDS_PER_DEGREE * NANOS_PER_SECOND).roundToLong()
+                return if (afterNoon) noon.plusNanos(offsetNanos) else noon.minusNanos(offsetNanos)
+            }
+
+            var angle = SolarCalculator.hourAngleDegrees(
+                coordinates.latitude, declinationAtNoon, altitude
             ) ?: return PrayerEventResult.Unavailable(
                 "Solar altitude ${altitude}° is unreachable at this latitude and date"
             )
-            val seconds = (angle * MINUTES_PER_DEGREE * 60.0).roundToLong()
-            val at = if (afterNoon) noon.plusSeconds(seconds) else noon.minusSeconds(seconds)
-            return PrayerEventResult.Available(at)
+            var candidate = instantAtHourAngle(angle)
+
+            repeat(MAX_EVENT_ITERATIONS) {
+                val eventDeclination = runCatching {
+                    SolarCalculator.solarPosition(candidate.toInstant()).declinationDegrees
+                }.getOrElse {
+                    return PrayerEventResult.Unavailable("Solar position unavailable at event: ${it.message}")
+                }
+                angle = SolarCalculator.hourAngleDegrees(
+                    coordinates.latitude, eventDeclination, altitude
+                ) ?: return PrayerEventResult.Unavailable(
+                    "Solar altitude ${altitude}° is unreachable at this latitude and date"
+                )
+                val updated = instantAtHourAngle(angle)
+                val differenceMillis = abs(Duration.between(candidate, updated).toMillis())
+                candidate = updated
+                if (differenceMillis <= 1L) {
+                    return PrayerEventResult.Available(candidate)
+                }
+            }
+            return PrayerEventResult.Available(candidate)
         }
 
-        val asrAltitude = asrAltitudeDegrees(coordinates.latitude, declination, parameters.asrShadowFactor)
-            ?: Double.NaN
+        val asrAltitude = asrAltitudeDegrees(
+            coordinates.latitude, declinationAtNoon, parameters.asrShadowFactor
+        ) ?: Double.NaN
         val maghrib = when (val convention = parameters.maghrib) {
             MaghribConvention.Sunset -> eventAtAltitude(parameters.sunriseSunsetAltitude, true)
             is MaghribConvention.SolarAngle -> eventAtAltitude(-convention.degrees, true)

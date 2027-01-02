@@ -8,7 +8,9 @@ import kotlin.math.PI
 import kotlin.math.asin
 import kotlin.math.atan2
 import kotlin.math.cos
+import kotlin.math.roundToLong
 import kotlin.math.sin
+import kotlin.math.tan
 
 /**
  * Geographic position used by the pure solar calculation layer.
@@ -27,11 +29,12 @@ data class SolarCoordinates(val latitude: Double, val longitude: Double) {
 }
 
 /**
- * Approximate geocentric solar position for an instant.
+ * Apparent geocentric solar position for an instant.
  *
  * Angles are in degrees. Equation of time is in minutes, positive when apparent
- * solar time is ahead of mean solar time. This is the compact solar model adapted
- * from PrayerChime's MIT-licensed calculation approach; see THIRD_PARTY_NOTICES.md.
+ * solar time is ahead of mean solar time. The position uses the Meeus/NOAA
+ * apparent-longitude, obliquity and equation-of-time terms rather than the
+ * earlier low-order mean-longitude approximation.
  */
 data class SolarPosition(
     val julianDay: Double,
@@ -47,7 +50,8 @@ object SolarCalculator {
     private const val UNIX_EPOCH_JULIAN_DAY = 2_440_587.5
     private const val MILLIS_PER_DAY = 86_400_000.0
     private const val J2000 = 2_451_545.0
-    private const val OBLIQUITY_J2000 = 23.439 - 0.00000036
+    private const val DAYS_PER_JULIAN_CENTURY = 36_525.0
+    private val UTC: ZoneId = ZoneId.of("UTC")
 
     fun julianDay(instant: Instant): Double {
         val value = UNIX_EPOCH_JULIAN_DAY +
@@ -60,40 +64,64 @@ object SolarCalculator {
 
     fun solarPosition(instant: Instant): SolarPosition {
         val jd = julianDay(instant)
-        val days = jd - J2000
-        val meanAnomaly = normalizeDegrees(357.529 + 0.98560028 * days)
-        val meanLongitude = normalizeDegrees(280.459 + 0.98564736 * days)
-        val anomalyRadians = degreesToRadians(meanAnomaly)
-        val eclipticLongitude = normalizeDegrees(
-            meanLongitude +
-                1.915 * sin(anomalyRadians) +
-                0.020 * sin(2.0 * anomalyRadians)
-        )
-        val obliquity = OBLIQUITY_J2000 - 0.00000036 * days
-        val longitudeRadians = degreesToRadians(eclipticLongitude)
-        val obliquityRadians = degreesToRadians(obliquity)
+        val centuries = (jd - J2000) / DAYS_PER_JULIAN_CENTURY
 
-        val rightAscension = normalizeDegrees(
-            radiansToDegrees(
-                atan2(
-                    cos(obliquityRadians) * sin(longitudeRadians),
-                    cos(longitudeRadians)
-                )
+        val meanLongitude = normalizeDegrees(
+            280.46646 + centuries * (36_000.76983 + centuries * 0.0003032)
+        )
+        val meanAnomaly = normalizeDegrees(
+            357.52911 + centuries * (35_999.05029 - 0.0001537 * centuries)
+        )
+        val meanAnomalyRadians = degreesToRadians(meanAnomaly)
+        val eccentricity = 0.016708634 -
+            centuries * (0.000042037 + 0.0000001267 * centuries)
+
+        val equationOfCenter =
+            sin(meanAnomalyRadians) *
+                (1.914602 - centuries * (0.004817 + 0.000014 * centuries)) +
+                sin(2.0 * meanAnomalyRadians) * (0.019993 - 0.000101 * centuries) +
+                sin(3.0 * meanAnomalyRadians) * 0.000289
+
+        val trueLongitude = meanLongitude + equationOfCenter
+        val omega = 125.04 - 1_934.136 * centuries
+        val apparentLongitude = normalizeDegrees(
+            trueLongitude - 0.00569 -
+                0.00478 * sin(degreesToRadians(omega))
+        )
+
+        val meanObliquityArcSeconds = 21.448 -
+            centuries * (
+                46.815 + centuries * (0.00059 - centuries * 0.001813)
             )
-        )
-        val equationHours = signedDegrees(meanLongitude - rightAscension) / 15.0
-        val equationMinutes = equationHours * 60.0
+        val meanObliquity = 23.0 + (26.0 + meanObliquityArcSeconds / 60.0) / 60.0
+        val trueObliquity = meanObliquity +
+            0.00256 * cos(degreesToRadians(omega))
+        val apparentLongitudeRadians = degreesToRadians(apparentLongitude)
+        val trueObliquityRadians = degreesToRadians(trueObliquity)
+
         val declination = radiansToDegrees(
-            asin(sin(obliquityRadians) * sin(longitudeRadians))
+            asin(sin(trueObliquityRadians) * sin(apparentLongitudeRadians))
         )
+
+        // NOAA's compact equation-of-time form, evaluated with apparent obliquity.
+        val y = tan(trueObliquityRadians / 2.0).let { it * it }
+        val meanLongitudeRadians = degreesToRadians(meanLongitude)
+        val equationOfTimeRadians =
+            y * sin(2.0 * meanLongitudeRadians) -
+                2.0 * eccentricity * sin(meanAnomalyRadians) +
+                4.0 * eccentricity * y * sin(meanAnomalyRadians) *
+                cos(2.0 * meanLongitudeRadians) -
+                0.5 * y * y * sin(4.0 * meanLongitudeRadians) -
+                1.25 * eccentricity * eccentricity * sin(2.0 * meanAnomalyRadians)
+        val equationOfTimeMinutes = 4.0 * radiansToDegrees(equationOfTimeRadians)
 
         val result = SolarPosition(
             julianDay = jd,
-            dayOfYear = instant.atZone(ZoneId.of("UTC")).dayOfYear,
+            dayOfYear = instant.atZone(UTC).dayOfYear,
             meanAnomalyDegrees = meanAnomaly,
-            eclipticLongitudeDegrees = eclipticLongitude,
+            eclipticLongitudeDegrees = apparentLongitude,
             declinationDegrees = declination,
-            equationOfTimeMinutes = equationMinutes
+            equationOfTimeMinutes = equationOfTimeMinutes
         )
         require(
             result.meanAnomalyDegrees.isFinite() &&
@@ -105,9 +133,8 @@ object SolarCalculator {
     }
 
     /**
-     * Returns the local apparent solar-noon time for a civil date and time zone.
-     * Longitude is east-positive. The date's actual zone offset is applied by
-     * converting the resulting instant through [zone].
+     * Returns local apparent solar noon. Equation of time is re-evaluated at
+     * the current noon estimate until the instant converges to millisecond precision.
      */
     fun solarNoon(
         date: LocalDate,
@@ -115,16 +142,23 @@ object SolarCalculator {
         zone: ZoneId
     ): ZonedDateTime {
         val estimate = date.atTime(12, 0).atZone(zone).toInstant()
-        val equationMinutes = solarPosition(estimate).equationOfTimeMinutes
-        val minutesFromUtcMidnight =
-            720.0 - 4.0 * coordinates.longitude - equationMinutes
-        require(minutesFromUtcMidnight.isFinite()) {
-            "Solar-noon calculation produced a non-finite value"
+        val utcMidnight = estimate.atZone(UTC).toLocalDate()
+            .atStartOfDay(UTC).toInstant()
+
+        var noon = utcMidnight.plusMillis(
+            ((720.0 - 4.0 * coordinates.longitude -
+                solarPosition(estimate).equationOfTimeMinutes) * 60_000.0).roundToLong()
+        )
+        repeat(4) {
+            val next = utcMidnight.plusMillis(
+                ((720.0 - 4.0 * coordinates.longitude -
+                    solarPosition(noon).equationOfTimeMinutes) * 60_000.0).roundToLong()
+            )
+            val differenceMillis = kotlin.math.abs(next.toEpochMilli() - noon.toEpochMilli())
+            noon = next
+            if (differenceMillis <= 1L) return noon.atZone(zone)
         }
-        val utcMidnight = estimate.atZone(ZoneId.of("UTC")).toLocalDate()
-            .atStartOfDay(ZoneId.of("UTC")).toInstant()
-        return utcMidnight.plusMillis((minutesFromUtcMidnight * 60_000.0).toLong())
-            .atZone(zone)
+        return noon.atZone(zone)
     }
 
     /**

@@ -129,12 +129,7 @@ class UniversityOfTehranFullYearValidationTest {
             println("UT1405_FULL_YEAR_CITY|city=$city|comparisons=${differences.size}|maxAbsDiffMinutes=${differences.maxOrNull()}|meanAbsDiffMinutes=${decimal(differences.average())}|overOneMinute=${differences.count { it > 1L }}")
         }
 
-        // Keep the one-minute threshold. Permit only the single preflight anomaly while it is investigated.
-        assertTrue("Unexpected number of comparisons beyond one minute: $outliers", outliers.size <= 1)
-        assertTrue("Unexpected difference greater than two minutes: $outliers", outliers.all { it.difference == 2L })
-        if (outliers.isNotEmpty()) {
-            assertEquals(Outlier("mashhad", LocalDate.parse("2026-04-15"), "fajr", 2L), outliers.single())
-        }
+        assertTrue("Every published event must be within one minute: $outliers", outliers.isEmpty())
 
         val allDifferences = cityDifferences.values.flatten()
         report.appendLine()
