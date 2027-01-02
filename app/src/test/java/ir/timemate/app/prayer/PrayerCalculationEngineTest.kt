@@ -106,6 +106,19 @@ class PrayerCalculationEngineTest {
     }
 
     @Test
+    fun nonConvergentNearPolarSunriseIsExplicitlyUnavailable() {
+        val result = PrayerCalculationEngine.calculate(
+            LocalDate.of(2026, 3, 18),
+            SolarCoordinates(89.9, 0.0),
+            ZoneId.of("UTC"),
+            PrayerCalculationMethod.TEHRAN
+        )
+        val sunrise = result[CalculatedPrayerEvent.SUNRISE] as? PrayerEventResult.Unavailable
+            ?: throw AssertionError("A non-convergent near-polar sunrise must not be reported as available")
+        assertTrue(sunrise.reason.contains("did not converge"))
+    }
+
+    @Test
     fun impossibleHighLatitudeTwilightIsExplicitlyUnavailable() {
         val result = PrayerCalculationEngine.calculate(
             LocalDate.of(2026, 6, 21),

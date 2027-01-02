@@ -1,13 +1,15 @@
 package ir.timemate.app.prayer
 
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.time.temporal.ChronoUnit
+import kotlin.math.abs
+import kotlin.math.roundToLong
 
 class SolarCalculatorTest {
     @Test
@@ -26,10 +28,17 @@ class SolarCalculatorTest {
     }
 
     @Test
+    fun apparentSolarPositionMatchesPinnedMeeusVector() {
+        val position = SolarCalculator.solarPosition(Instant.parse("2026-04-15T08:01:36Z"))
+        assertEquals(9.8148194, position.declinationDegrees, 1e-5)
+        assertEquals(-0.0631747, position.equationOfTimeMinutes, 1e-5)
+        assertTrue(position.meanAnomalyDegrees in 0.0..<360.0)
+        assertTrue(position.eclipticLongitudeDegrees in 0.0..<360.0)
+    }
+
+    @Test
     fun solarPositionProducesFiniteNormalizedAngles() {
-        val position = SolarCalculator.solarPosition(
-            Instant.parse("2024-06-21T12:00:00Z")
-        )
+        val position = SolarCalculator.solarPosition(Instant.parse("2024-06-21T12:00:00Z"))
         assertTrue(position.meanAnomalyDegrees in 0.0..<360.0)
         assertTrue(position.eclipticLongitudeDegrees in 0.0..<360.0)
         assertTrue(position.declinationDegrees in 22.0..24.0)
@@ -40,10 +49,21 @@ class SolarCalculatorTest {
     @Test
     fun solarPositionIsDeterministic() {
         val instant = Instant.parse("2026-12-01T08:30:00Z")
-        assertEquals(
-            SolarCalculator.solarPosition(instant),
-            SolarCalculator.solarPosition(instant)
+        assertEquals(SolarCalculator.solarPosition(instant), SolarCalculator.solarPosition(instant))
+    }
+
+    @Test
+    fun solarNoonConvergesToTheEquationOfTimeFixedPoint() {
+        val date = LocalDate.of(2026, 4, 15)
+        val coordinates = SolarCoordinates(35.70, 51.42)
+        val utc = ZoneId.of("UTC")
+        val noon = SolarCalculator.solarNoon(date, coordinates, ZoneId.of("Asia/Tehran"))
+        val utcMidnight = noon.toInstant().atZone(utc).toLocalDate().atStartOfDay(utc).toInstant()
+        val equation = SolarCalculator.solarPosition(noon.toInstant()).equationOfTimeMinutes
+        val expected = utcMidnight.plusMillis(
+            ((720.0 - 4.0 * coordinates.longitude - equation) * 60_000.0).roundToLong()
         )
+        assertTrue(abs(ChronoUnit.MILLIS.between(noon.toInstant(), expected)) <= 1L)
     }
 
     @Test
@@ -92,7 +112,6 @@ class SolarCalculatorTest {
         )
         assertEquals("Asia/Tehran", noon.zone.id)
         assertTrue(noon.hour in 11..12)
-        assertNotNull(noon)
     }
 
     @Test(expected = IllegalArgumentException::class)

@@ -56,11 +56,23 @@ The official tables publish six columns only: Fajr, sunrise, Dhuhr, sunset, Magh
 - Results are compared at whole-minute precision, matching the source table's published resolution.
 - The pre-existing 48-row monthly-anchor test remains in place and continues to test the app's registered city coordinates.
 
-## Discrepancy handling
+## Final Kotlin CI results
 
-A preflight parity calculation identified one candidate two-minute Fajr discrepancy: Mashhad, 2026-04-15, official 03:30 versus calculated 03:28. The source row was checked in the rendered PDF at high resolution. The one-minute comparison tolerance has not been widened globally. The Kotlin regression records this as an explicit review-required exception and rejects additional or larger outliers.
+The direct Kotlin regression passed in CI run #141 after the solar-position precision improvement.
 
-The final CI report is authoritative for the production Kotlin engine. Issue #38 remains open until the discrepancy has a defensible technical explanation or is corrected without tuning the engine to a single source row.
+| City | Comparisons | Maximum absolute difference | Mean absolute difference | Within one minute |
+|---|---:|---:|---:|---:|
+| Tehran | 2,190 | 1 minute | 0.492 minute | 2,190 |
+| Mashhad | 2,190 | 1 minute | 0.505 minute | 2,190 |
+| Isfahan | 2,190 | 1 minute | 0.499 minute | 2,190 |
+| Shiraz | 2,190 | 1 minute | 0.488 minute | 2,190 |
+| **Overall** | **8,760** | **1 minute** | **0.496 minute** | **8,760** |
+
+All 8,760 comparisons are marked `WITHIN_1_MINUTE`. There are no remaining outliers above one minute.
+
+The pre-change residual at Mashhad on 2026-04-15 Fajr (official 03:30, previous engine 03:28) now calculates as 03:29, a one-minute difference. This was corrected by the general solar model improvement: apparent solar position now uses Meeus/NOAA terms, solar noon is iterated to the equation-of-time fixed point, and each event re-evaluates declination at its candidate instant. The Tehran Fajr angle remains 17.7 degrees. No date-specific offset, correction table or global tolerance widening was introduced.
+
+Issue #50 is addressed by PR #51. Issue #38 remains open for final acceptance review; this report records the full-year validation evidence.
 
 ## Reproduction
 
