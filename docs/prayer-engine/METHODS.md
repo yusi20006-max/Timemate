@@ -52,6 +52,6 @@ fixed-interval Umm al-Qura convention.
 This is a compact analytic solar approximation, not a full numerical ephemeris.
 The event solver re-evaluates the apparent solar declination at the candidate
 event time rather than holding the solar-noon declination constant. Polar-day/night
-and other unreachable events are returned as unavailable. No high-latitude fallback
+and other unreachable or non-convergent events are returned as unavailable; the last unconverged estimate is never exposed as a real prayer time. No high-latitude fallback
 policy is applied here. Full-year comparison against the checksum-pinned University
 of Tehran 1405 fixtures is tracked in Issues #38 and #50.

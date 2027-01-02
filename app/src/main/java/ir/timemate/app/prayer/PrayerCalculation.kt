@@ -182,7 +182,9 @@ object PrayerCalculationEngine {
                     return PrayerEventResult.Available(candidate)
                 }
             }
-            return PrayerEventResult.Available(candidate)
+            return PrayerEventResult.Unavailable(
+                "Solar event iteration did not converge after $MAX_EVENT_ITERATIONS iterations"
+            )
         }
 
         val asrAltitude = asrAltitudeDegrees(
